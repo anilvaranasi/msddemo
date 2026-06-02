@@ -42,7 +42,6 @@ lint-test-job:   # This job also runs in the test stage.
     - echo "No lint issues found."
 variables:
   SERVICENOW_INSTANCE: "https://dev296271.service-now.com"
-  CHANGE_REQUEST_ID_FILE: "change_request_id.txt"
 deploy-job:      # This job runs in the deploy stage.
   stage: deploy  # It only runs when *both* jobs in the test stage complete successfully.
   environment: production
