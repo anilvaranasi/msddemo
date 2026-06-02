@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ux_applicability_m2m_list">
+    <sys_ux_applicability_m2m_list action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <applicability display_value="Performance Dashboard Users">a3cc4ca54f53465e817b2b7bebd0443b</applicability>
+        <list display_value="Open">81c19e2d9b70488ea1fc00a2253a12ed</list>
+        <order>0</order>
+        <sys_class_name>sys_ux_applicability_m2m_list</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-02 15:39:38</sys_created_on>
+        <sys_id>93a77d8a768842bcbb4e9bbb08cccb1f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_ux_applicability_m2m_list_93a77d8a768842bcbb4e9bbb08cccb1f</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-02 15:39:38</sys_updated_on>
+    </sys_ux_applicability_m2m_list>
+</record_update>
