@@ -49,7 +49,7 @@ deploy-job:      # This job runs in the deploy stage.
     - echo "Call ServiceNow DevOps Change Velocity API here"
     - echo "Create change request and attach evidence"
      - >
-      curl -s -X POST "$SERVICENOW_INSTANCE/api/devops/create-change" \
+      curl -s -X POST "$SERVICENOW_INSTANCE/api/sn_chg_rest/change/normal" \
       --header "Accept:application/json" \
       --header "Content-Type:application/json" \
       --data "{}" \
