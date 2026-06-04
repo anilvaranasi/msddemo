@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ux_list_menu_config">
+    <sys_ux_list_menu_config action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <description>Navigation for ServiceNow Performance Dashboard Workspace</description>
+        <name>Performance Dashboard List Configuration</name>
+        <sys_class_name>sys_ux_list_menu_config</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-02 15:39:38</sys_created_on>
+        <sys_id>43c5d67b611e4061a5a7071a7d63d712</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Performance Dashboard List Configuration</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_ux_list_menu_config_43c5d67b611e4061a5a7071a7d63d712</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-02 15:39:38</sys_updated_on>
+    </sys_ux_list_menu_config>
+</record_update>
