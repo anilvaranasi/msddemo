@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_user_role_contains">
+    <sys_user_role_contains action="INSERT_OR_UPDATE">
+        <contains display_value="canvas_admin" name="canvas_admin">9706354bc713330072b211d4d8c260be</contains>
+        <role display_value="x_146833_msddemo.admin" name="x_146833_msddemo.admin">2608e47f93898b10945375dcebba1083</role>
+        <sys_class_name>sys_user_role_contains</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-02 15:39:37</sys_created_on>
+        <sys_id>7190447d4b40482b976040caf7ad152c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>canvas_admin.x_146833_msddemo.admin</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_user_role_contains_7190447d4b40482b976040caf7ad152c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-02 15:39:37</sys_updated_on>
+    </sys_user_role_contains>
+</record_update>

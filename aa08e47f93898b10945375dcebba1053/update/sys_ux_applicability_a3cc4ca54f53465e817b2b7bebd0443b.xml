@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_ux_applicability">
+    <sys_ux_applicability action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <api_name>x_146833_msddemo.Performance Dashboard Users</api_name>
+        <description/>
+        <name>Performance Dashboard Users</name>
+        <role_names/>
+        <roles>f2a6178e3537474899c4743a44086627,5af8f928bf91411b9dd31cc1142562c1</roles>
+        <sys_class_name>sys_ux_applicability</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-02 15:39:38</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>a3cc4ca54f53465e817b2b7bebd0443b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Performance Dashboard Users</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_ux_applicability_a3cc4ca54f53465e817b2b7bebd0443b</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-02 15:39:38</sys_updated_on>
+    </sys_ux_applicability>
+</record_update>
