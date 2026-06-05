@@ -1,0 +1,301 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+    var c = this;
+
+    c.activeFilter = 'all';
+
+    c.filterByStage = function(stage) {
+        c.activeFilter = stage;
+    };
+
+    c.getFilteredRecords = function() {
+        if (c.activeFilter === 'all') {
+            return c.data.records;
+        }
+        return c.data.records.filter(function(record) {
+            if (c.activeFilter === 'requested') {
+                return record.stage === 'requested';
+            } else if (c.activeFilter === 'in_progress') {
+                return record.stage === 'delivery' || record.stage === 'fulfillment';
+            } else if (c.activeFilter === 'closed') {
+                return record.stage === 'completed' || record.stage === 'closed_complete' || record.stage === 'closed_incomplete' || record.stage === 'closed_cancelled';
+            }
+            return true;
+        });
+    };
+
+    c.refresh = function() {
+        c.server.update();
+    };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.procurement-tracker-container {
+  padding: 20px;
+}
+
+.tracker-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.tracker-title {
+  color: $text-color;
+  font-size: 24px;
+  margin: 0;
+}
+
+.pipeline-bar {
+  display: flex;
+  background-color: $background-secondary;
+  border: 1px solid $border-tertiary;
+  border-radius: $border-radius-base;
+  margin-bottom: 24px;
+  overflow: hidden;
+}
+
+.pipeline-stage {
+  flex: 1;
+  padding: 16px 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  border-right: 1px solid $border-tertiary;
+
+  &amp;:last-child {
+    border-right: none;
+  }
+
+  &amp;:hover {
+    background-color: $background-primary;
+  }
+
+  &amp;.active {
+    background-color: $background-primary;
+    border-bottom: 3px solid $brand-primary;
+  }
+}
+
+.stage-count {
+  display: block;
+  font-size: 24px;
+  font-weight: 700;
+  color: $text-color;
+}
+
+.stage-label {
+  display: block;
+  font-size: $font-size-small;
+  color: $text-muted;
+  margin-top: 4px;
+}
+
+.stage-requested .stage-count {
+  color: $brand-warning;
+}
+
+.stage-in-progress .stage-count {
+  color: $brand-primary;
+}
+
+.stage-closed .stage-count {
+  color: $brand-success;
+}
+
+.table {
+  background-color: $background-primary;
+  border: 1px solid $border-tertiary;
+
+  th {
+    background-color: $background-secondary;
+    color: $text-color;
+    font-size: $font-size-small;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid $border-tertiary;
+  }
+
+  td {
+    color: $text-color;
+    font-size: $font-size-base;
+    vertical-align: middle;
+  }
+}
+
+.stage-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: $border-radius-base;
+  font-size: $font-size-small;
+  font-weight: 600;
+  color: #fff;
+
+  &amp;.badge-requested {
+    background-color: $brand-warning;
+  }
+
+  &amp;.badge-in-progress {
+    background-color: $brand-primary;
+  }
+
+  &amp;.badge-closed {
+    background-color: $brand-success;
+  }
+}
+
+.empty-state {
+  padding: 60px 20px;
+
+  .empty-icon {
+    font-size: 64px;
+    color: $text-muted;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  h4 {
+    color: $text-color;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: $font-size-base;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Shows procurement-related requests with a visual pipeline status breakdown by stage</description>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>msddemo_procurement_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+}]]></link>
+        <name>MSD Demo Procurement Tracker</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.records = [];
+    data.counts = {
+        requested: 0,
+        in_progress: 0,
+        closed: 0
+    };
+    data.totalCount = 0;
+
+    var gr = new GlideRecord('sc_req_item');
+    gr.addQuery('requested_for', gs.getUserID());
+    gr.orderByDesc('sys_created_on');
+    gr.setLimit(50);
+    gr.query();
+
+    while (gr.next()) {
+        var stage = gr.getValue('stage') + '';
+        var record = {
+            sys_id: gr.getValue('sys_id') + '',
+            number: gr.getValue('number') + '',
+            short_description: gr.getValue('short_description') + '',
+            stage: stage,
+            state_display: gr.getDisplayValue('stage') + '',
+            cat_item: gr.getDisplayValue('cat_item') + '',
+            opened_at: gr.getValue('sys_created_on') + '',
+            request: gr.getDisplayValue('request') + ''
+        };
+
+        data.records.push(record);
+
+        if (stage === 'requested') {
+            data.counts.requested++;
+        } else if (stage === 'delivery' || stage === 'fulfillment') {
+            data.counts.in_progress++;
+        } else if (stage === 'completed' || stage === 'closed_complete' || stage === 'closed_incomplete' || stage === 'closed_cancelled') {
+            data.counts.closed++;
+        }
+    }
+
+    data.totalCount = data.records.length;
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-05 02:39:38</sys_created_on>
+        <sys_id>bfff9ff71e46438d90667775d2f92073</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>MSD Demo Procurement Tracker</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_bfff9ff71e46438d90667775d2f92073</sys_update_name>
+        <sys_updated_by>fulfiller.proc.1@msd.gov.sg</sys_updated_by>
+        <sys_updated_on>2026-06-05 16:02:00</sys_updated_on>
+        <template><![CDATA[<div class="procurement-tracker-container">
+  <div class="tracker-header">
+    <h2 class="tracker-title">Procurement Tracker</h2>
+    <button type="button" class="btn btn-default btn-sm" ng-click="c.refresh()">
+      <span class="glyphicon glyphicon-refresh"></span> Refresh
+    </button>
+  </div>
+
+  <div class="pipeline-bar">
+    <div class="pipeline-stage" ng-click="c.filterByStage('all')" ng-class="{'active': c.activeFilter === 'all'}">
+      <span class="stage-count">{{c.data.totalCount}}</span>
+      <span class="stage-label">All</span>
+    </div>
+    <div class="pipeline-stage stage-requested" ng-click="c.filterByStage('requested')" ng-class="{'active': c.activeFilter === 'requested'}">
+      <span class="stage-count">{{c.data.counts.requested}}</span>
+      <span class="stage-label">Requested</span>
+    </div>
+    <div class="pipeline-stage stage-in-progress" ng-click="c.filterByStage('in_progress')" ng-class="{'active': c.activeFilter === 'in_progress'}">
+      <span class="stage-count">{{c.data.counts.in_progress}}</span>
+      <span class="stage-label">In Progress</span>
+    </div>
+    <div class="pipeline-stage stage-closed" ng-click="c.filterByStage('closed')" ng-class="{'active': c.activeFilter === 'closed'}">
+      <span class="stage-count">{{c.data.counts.closed}}</span>
+      <span class="stage-label">Closed</span>
+    </div>
+  </div>
+
+  <div ng-if="c.getFilteredRecords().length > 0">
+    <table class="table table-striped table-hover">
+      <thead>
+        <tr>
+          <th>Number</th>
+          <th>Catalog Item</th>
+          <th>Description</th>
+          <th>Stage</th>
+          <th>Request</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="record in c.getFilteredRecords() track by record.sys_id">
+          <td><strong>{{record.number}}</strong></td>
+          <td>{{record.cat_item}}</td>
+          <td>{{record.short_description}}</td>
+          <td>
+            <span class="stage-badge" ng-class="{'badge-requested': record.stage === 'requested', 'badge-in-progress': record.stage === 'delivery' || record.stage === 'fulfillment', 'badge-closed': record.stage === 'completed' || record.stage === 'closed_complete' || record.stage === 'closed_incomplete' || record.stage === 'closed_cancelled'}">
+              {{record.state_display}}
+            </span>
+          </td>
+          <td>{{record.request}}</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div ng-if="c.getFilteredRecords().length === 0" class="empty-state text-center">
+    <span class="glyphicon glyphicon-shopping-cart empty-icon"></span>
+    <h4>No Procurement Items</h4>
+    <p class="text-muted">No procurement requests found for the selected filter.</p>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
