@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_ui_form_sections form_id="47931f9d93954f50945375dcebba1039" sys_domain="global" table="cmdb_sw_component_model" version="3">
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>0</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:43</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>83935f9d93954f50945375dcebba10a0</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="cmdb_sw_component_model" name="cmdb_sw_component_model" sys_domain="global" view="Default view">47931f9d93954f50945375dcebba1039</sys_ui_form>
+            <sys_ui_section caption="NULL" display_value="" name="cmdb_sw_component_model" sys_domain="global" view="Default view">03935f9d93954f50945375dcebba1095</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:43</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>1</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:44</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>cf935f9d93954f50945375dcebba10e6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="cmdb_sw_component_model" name="cmdb_sw_component_model" sys_domain="global" view="Default view">47931f9d93954f50945375dcebba1039</sys_ui_form>
+            <sys_ui_section caption="General" display_value="General" name="cmdb_sw_component_model" sys_domain="global" view="Default view">0b935f9d93954f50945375dcebba10a7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:44</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>2</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:43</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>87935f9d93954f50945375dcebba1094</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="cmdb_sw_component_model" name="cmdb_sw_component_model" sys_domain="global" view="Default view">47931f9d93954f50945375dcebba1039</sys_ui_form>
+            <sys_ui_section caption="Assets" display_value="Assets" name="cmdb_sw_component_model" sys_domain="global" view="Default view">c3931f9d93954f50945375dcebba103e</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:43</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>2</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:43</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>8f935f9d93954f50945375dcebba10a6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="cmdb_sw_component_model" name="cmdb_sw_component_model" sys_domain="global" view="Default view">47931f9d93954f50945375dcebba1039</sys_ui_form>
+            <sys_ui_section caption="Compatibles" display_value="Compatibles" name="cmdb_sw_component_model" sys_domain="global" view="Default view">0f935f9d93954f50945375dcebba10a0</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:43</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>4</position>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:44</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>cb935f9d93954f50945375dcebba10ed</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="cmdb_sw_component_model" name="cmdb_sw_component_model" sys_domain="global" view="Default view">47931f9d93954f50945375dcebba1039</sys_ui_form>
+            <sys_ui_section caption="Configuration items" display_value="Configuration items" name="cmdb_sw_component_model" sys_domain="global" view="Default view">4b935f9d93954f50945375dcebba10e7</sys_ui_section>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:44</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form action="INSERT_OR_UPDATE">
+            <name>cmdb_sw_component_model</name>
+            <roles/>
+            <sys_class_name>sys_ui_form</sys_class_name>
+            <sys_created_by>admin</sys_created_by>
+            <sys_created_on>2026-06-05 05:07:43</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>47931f9d93954f50945375dcebba1039</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>cmdb_sw_component_model</sys_name>
+            <sys_overrides/>
+            <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+            <sys_update_name>sys_ui_form_sections_47931f9d93954f50945375dcebba1039</sys_update_name>
+            <sys_updated_by>admin</sys_updated_by>
+            <sys_updated_on>2026-06-05 05:07:43</sys_updated_on>
+            <sys_user/>
+            <view display_value="Default view" name="NULL">Default view</view>
+            <view_name/>
+        </sys_ui_form>
+    </sys_ui_form_sections>
+</record_update>

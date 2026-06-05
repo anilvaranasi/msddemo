@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><database>
+    <element db_object_id="0c552f4345c541d5b111e2cc8b0754f1" label="MSD Dig Product" name="x_146833_msddemo_digital_product" type="collection">
+        <element display="true" label="Product Name" mandatory="true" max_length="200" name="name" type="string"/>
+        <element choice="1" label="Product Type" max_length="40" name="product_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Software" sequence="0" value="software"/>
+                <element inactive_on_update="false" label="Template" sequence="7" value="template"/>
+                <element inactive_on_update="false" label="Other" sequence="8" value="other"/>
+                <element inactive_on_update="false" label="SaaS" sequence="5" value="saas"/>
+                <element inactive_on_update="false" label="Game" sequence="4" value="game"/>
+                <element inactive_on_update="false" label="Video" sequence="3" value="video"/>
+                <element inactive_on_update="false" label="eBook" sequence="1" value="ebook"/>
+                <element inactive_on_update="false" label="Online Course" sequence="6" value="course"/>
+                <element inactive_on_update="false" label="Music" sequence="2" value="music"/>
+            </choice>
+        </element>
+        <element label="SKU" max_length="100" name="sku" type="string"/>
+        <element label="Release Date" max_length="40" name="release_date" type="glide_date"/>
+        <element label="Price" max_length="15" name="price" type="decimal"/>
+        <element label="Version" max_length="40" name="version" type="string"/>
+        <element label="Download URL" max_length="1024" name="download_url" type="url"/>
+        <element choice="1" label="License Type" max_length="40" name="license_type" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Open Source" sequence="4" value="open_source"/>
+                <element inactive_on_update="false" label="Perpetual" sequence="0" value="perpetual"/>
+                <element inactive_on_update="false" label="Trial" sequence="2" value="trial"/>
+                <element inactive_on_update="false" label="Freeware" sequence="3" value="freeware"/>
+                <element inactive_on_update="false" label="Subscription" sequence="1" value="subscription"/>
+            </choice>
+        </element>
+        <element label="Description" max_length="4000" name="description" type="string"/>
+        <element label="File Size (MB)" max_length="15" name="file_size_mb" type="decimal"/>
+        <element default="true" label="Active" max_length="40" name="active" type="boolean"/>
+    </element>
+</database>

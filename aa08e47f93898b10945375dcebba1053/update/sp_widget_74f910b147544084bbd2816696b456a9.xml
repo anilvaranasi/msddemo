@@ -1,0 +1,221 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function() {
+    var c = this;
+
+    c.approve = function(item) {
+        c.server.get({
+            action: 'approve',
+            sys_id: item.sys_id
+        }).then(function(response) {
+            c.data = response.data;
+        });
+    };
+
+    c.reject = function(item) {
+        c.server.get({
+            action: 'reject',
+            sys_id: item.sys_id
+        }).then(function(response) {
+            c.data = response.data;
+        });
+    };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.aor-dashboard-container {
+  padding: 20px;
+}
+
+.dashboard-title {
+  color: $text-color;
+  font-size: 24px;
+  margin-bottom: 20px;
+}
+
+.table {
+  background-color: $background-primary;
+  border: 1px solid $border-tertiary;
+
+  th {
+    background-color: $background-secondary;
+    color: $text-color;
+    font-size: $font-size-small;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid $border-tertiary;
+  }
+
+  td {
+    color: $text-color;
+    font-size: $font-size-base;
+    vertical-align: middle;
+  }
+}
+
+.action-buttons {
+  white-space: nowrap;
+
+  .btn {
+    margin-right: 4px;
+  }
+}
+
+.status-badge {
+  display: inline-block;
+  padding: 3px 8px;
+  border-radius: $border-radius-base;
+  font-size: $font-size-small;
+  font-weight: 600;
+
+  &amp;.status-requested {
+    background-color: $brand-warning;
+    color: #fff;
+  }
+
+  &amp;.status-approved {
+    background-color: $brand-success;
+    color: #fff;
+  }
+
+  &amp;.status-rejected {
+    background-color: $brand-danger;
+    color: #fff;
+  }
+}
+
+.empty-state {
+  padding: 60px 20px;
+
+  .empty-icon {
+    font-size: 64px;
+    color: $text-muted;
+    display: block;
+    margin-bottom: 16px;
+  }
+
+  h4 {
+    color: $text-color;
+    margin-bottom: 8px;
+  }
+
+  p {
+    color: $text-muted;
+    font-size: $font-size-base;
+  }
+}</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Displays pending approval records and allows approve/reject actions inline</description>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>msddemo_aor_dashboard_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+}]]></link>
+        <name>MSD Demo AOR Dashboard</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.approvals = [];
+    data.message = '';
+
+    if (input && input.action === 'approve') {
+        var apprGr = new GlideRecord('sysapproval_approver');
+        apprGr.addQuery('sys_id', input.sys_id);
+        apprGr.setLimit(1);
+        apprGr.query();
+        if (apprGr.next()) {
+            apprGr.setValue('state', 'approved');
+            apprGr.update();
+            data.message = 'Approval approved successfully.';
+        }
+    }
+
+    if (input && input.action === 'reject') {
+        var rejGr = new GlideRecord('sysapproval_approver');
+        rejGr.addQuery('sys_id', input.sys_id);
+        rejGr.setLimit(1);
+        rejGr.query();
+        if (rejGr.next()) {
+            rejGr.setValue('state', 'rejected');
+            rejGr.update();
+            data.message = 'Approval rejected.';
+        }
+    }
+
+    var gr = new GlideRecord('sysapproval_approver');
+    gr.addQuery('approver', gs.getUserID());
+    gr.addQuery('state', 'requested');
+    gr.orderByDesc('sys_created_on');
+    gr.setLimit(50);
+    gr.query();
+
+    while (gr.next()) {
+        data.approvals.push({
+            sys_id: gr.getValue('sys_id') + '',
+            task_display: gr.getDisplayValue('sysapproval') + '',
+            description: gr.getDisplayValue('sysapproval.short_description') + '',
+            created: gr.getValue('sys_created_on') + '',
+            state: gr.getValue('state') + ''
+        });
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-05 02:39:38</sys_created_on>
+        <sys_id>74f910b147544084bbd2816696b456a9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MSD Demo AOR Dashboard</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_74f910b147544084bbd2816696b456a9</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-05 02:39:38</sys_updated_on>
+        <template><![CDATA[<div class="aor-dashboard-container">
+  <h2 class="dashboard-title">Pending Approvals</h2>
+  <div ng-if="c.data.message" class="alert alert-info">
+    {{c.data.message}}
+  </div>
+  <div ng-if="c.data.approvals.length > 0">
+    <table class="table table-striped table-hover">
+      <thead>
+        <tr>
+          <th>Task</th>
+          <th>Description</th>
+          <th>Created</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr ng-repeat="item in c.data.approvals track by item.sys_id">
+          <td>{{item.task_display}}</td>
+          <td>{{item.description}}</td>
+          <td>{{item.created}}</td>
+          <td class="action-buttons">
+            <button type="button" class="btn btn-success btn-sm" ng-click="c.approve(item)">
+              <span class="glyphicon glyphicon-ok"></span> Approve
+            </button>
+            <button type="button" class="btn btn-danger btn-sm" ng-click="c.reject(item)">
+              <span class="glyphicon glyphicon-remove"></span> Reject
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <div ng-if="c.data.approvals.length === 0" class="empty-state text-center">
+    <span class="glyphicon glyphicon-ok-circle empty-icon"></span>
+    <h4>No Pending Approvals</h4>
+    <p class="text-muted">You have no approval requests waiting for your action.</p>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
