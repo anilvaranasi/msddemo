@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="INSERT_OR_UPDATE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-03 03:00:00</sys_created_on>
+        <sys_id>ac33e0bc939d4750945375dcebba10b3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_146833_msddemo_test.x_146833_msddemo.test_user</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_security_acl display_value="x_146833_msddemo_test">2833e0bc939d4750945375dcebba10ad</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_ac33e0bc939d4750945375dcebba10b3</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-03 03:00:00</sys_updated_on>
+        <sys_user_role display_value="x_146833_msddemo.test_user" name="x_146833_msddemo.test_user">dc33a0bc939d4750945375dcebba1053</sys_user_role>
+    </sys_security_acl_role>
+</record_update>
