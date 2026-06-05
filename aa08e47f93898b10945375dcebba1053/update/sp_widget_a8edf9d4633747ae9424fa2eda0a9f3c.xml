@@ -1,0 +1,255 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($location) {
+    var c = this;
+
+    c.goToTracker = function() {
+        $location.search('id', 'msddemo_procurement');
+    };
+
+    c.getStageClass = function(stage) {
+        var s = (stage || '').toLowerCase();
+        if (s.indexOf('request') > -1) return 'label-info';
+        if (s.indexOf('fulfillment') > -1 || s.indexOf('progress') > -1) return 'label-primary';
+        if (s.indexOf('closed') > -1 || s.indexOf('complete') > -1) return 'label-success';
+        return 'label-default';
+    };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.proc-landing {
+  padding: 24px 0;
+}
+.proc-hero {
+  padding: 40px 20px 32px;
+}
+.proc-hero-icon {
+  font-size: 48px;
+  color: $brand-primary;
+  display: block;
+  margin-bottom: 16px;
+}
+.proc-hero-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: $text-color;
+  margin-bottom: 8px;
+}
+.proc-pipeline {
+  margin-bottom: 32px;
+}
+.proc-pipeline-stage {
+  text-align: center;
+  padding: 24px 16px 16px;
+  border-radius: $border-radius-base;
+  background: $background-primary;
+  border: 1px solid $border-color;
+  margin-bottom: 16px;
+  position: relative;
+}
+.proc-stage-count {
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1;
+  margin-bottom: 8px;
+}
+.proc-stage-label {
+  font-size: $font-size-small;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: $text-muted;
+  margin-bottom: 12px;
+}
+.proc-stage-bar {
+  height: 4px;
+  border-radius: 2px;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.proc-stage-requested .proc-stage-count {
+  color: $brand-info;
+}
+.proc-stage-requested .proc-stage-bar {
+  background: $brand-info;
+}
+.proc-stage-inprogress .proc-stage-count {
+  color: $brand-primary;
+}
+.proc-stage-inprogress .proc-stage-bar {
+  background: $brand-primary;
+}
+.proc-stage-closed .proc-stage-count {
+  color: $brand-success;
+}
+.proc-stage-closed .proc-stage-bar {
+  background: $brand-success;
+}
+.proc-cta {
+  padding: 32px 0 16px;
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Landing page hero widget for Procurement workflow section with pipeline overview</description>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>msddemo_procurement_landing_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+}]]></link>
+        <name>MSD Demo Procurement Landing</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.requested = 0;
+    data.inProgress = 0;
+    data.closed = 0;
+    data.total = 0;
+    data.totalSpend = 0;
+    data.recentItems = [];
+    data.userName = '';
+
+    try {
+        var userId = gs.getUserID();
+        var userGr = new GlideRecord('sys_user');
+        if (userGr.get(userId)) {
+            data.userName = userGr.getValue('first_name') + '';
+        }
+
+        // Count by stage
+        var grReq = new GlideRecord('sc_req_item');
+        grReq.addQuery('request.requested_for', userId);
+        grReq.addQuery('stage', 'requested');
+        grReq.query();
+        data.requested = grReq.getRowCount();
+
+        var grInProg = new GlideRecord('sc_req_item');
+        grInProg.addQuery('request.requested_for', userId);
+        grInProg.addQuery('stage', 'fulfillment');
+        grInProg.query();
+        data.inProgress = grInProg.getRowCount();
+
+        var grClosed = new GlideRecord('sc_req_item');
+        grClosed.addQuery('request.requested_for', userId);
+        grClosed.addQuery('stage', 'closed_complete^ORstage=closed_incomplete^ORstage=closed_cancelled');
+        grClosed.query();
+        data.closed = grClosed.getRowCount();
+
+        data.total = data.requested + data.inProgress + data.closed;
+
+        // Recent items
+        var grRecent = new GlideRecord('sc_req_item');
+        grRecent.addQuery('request.requested_for', userId);
+        grRecent.orderByDesc('sys_created_on');
+        grRecent.setLimit(5);
+        grRecent.query();
+        while (grRecent.next()) {
+            data.recentItems.push({
+                sys_id: grRecent.getUniqueValue(),
+                number: grRecent.getValue('number') + '',
+                short_description: grRecent.getValue('short_description') + '',
+                stage: grRecent.getDisplayValue('stage') + '',
+                created: grRecent.getDisplayValue('sys_created_on') + ''
+            });
+        }
+    } catch(e) {
+        gs.error('Procurement Landing widget error: ' + e.message);
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+        <sys_id>a8edf9d4633747ae9424fa2eda0a9f3c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MSD Demo Procurement Landing</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_a8edf9d4633747ae9424fa2eda0a9f3c</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+        <template><![CDATA[<div class="proc-landing">
+  <!-- Header -->
+  <div class="text-center proc-hero">
+    <span class="glyphicon glyphicon-shopping-cart proc-hero-icon"></span>
+    <h2 class="proc-hero-title">Procurement Workflow</h2>
+    <p class="text-muted">Hello, {{c.data.userName}}. Track your procurement requests and their progress.</p>
+  </div>
+
+  <!-- Pipeline Summary -->
+  <div class="proc-pipeline">
+    <div class="row">
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <div class="proc-pipeline-stage proc-stage-requested">
+          <div class="proc-stage-count">{{c.data.requested}}</div>
+          <div class="proc-stage-label">Requested</div>
+          <div class="proc-stage-bar"></div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <div class="proc-pipeline-stage proc-stage-inprogress">
+          <div class="proc-stage-count">{{c.data.inProgress}}</div>
+          <div class="proc-stage-label">In Fulfillment</div>
+          <div class="proc-stage-bar"></div>
+        </div>
+      </div>
+      <div class="col-md-4 col-sm-4 col-xs-12">
+        <div class="proc-pipeline-stage proc-stage-closed">
+          <div class="proc-stage-count">{{c.data.closed}}</div>
+          <div class="proc-stage-label">Closed</div>
+          <div class="proc-stage-bar"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Items -->
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h4 class="panel-title">
+        <span class="glyphicon glyphicon-list-alt"></span> Recent Procurement Items
+      </h4>
+    </div>
+    <div class="panel-body" ng-if="c.data.recentItems.length > 0">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Number</th>
+            <th>Description</th>
+            <th>Stage</th>
+            <th>Created</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="item in c.data.recentItems track by item.sys_id">
+            <td><strong>{{item.number}}</strong></td>
+            <td>{{item.short_description}}</td>
+            <td><span class="label" ng-class="c.getStageClass(item.stage)">{{item.stage}}</span></td>
+            <td class="text-muted">{{item.created}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-body text-center" ng-if="c.data.recentItems.length === 0">
+      <span class="glyphicon glyphicon-inbox" style="font-size:36px;opacity:0.3;display:block;margin-bottom:12px"></span>
+      <p class="text-muted">No procurement items found.</p>
+    </div>
+  </div>
+
+  <!-- CTA Button -->
+  <div class="text-center proc-cta">
+    <button type="button" class="btn btn-primary btn-lg" ng-click="c.goToTracker()">
+      <span class="glyphicon glyphicon-stats"></span> View Full Procurement Tracker
+    </button>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

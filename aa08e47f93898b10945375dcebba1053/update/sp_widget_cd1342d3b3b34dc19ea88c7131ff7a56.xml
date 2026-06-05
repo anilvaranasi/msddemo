@@ -1,0 +1,243 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[api.controller = function($location) {
+    var c = this;
+
+    c.goToApprovals = function() {
+        $location.search('id', 'msddemo_aor');
+    };
+
+    c.getStateClass = function(state) {
+        if (state === 'approved') return 'label-success';
+        if (state === 'rejected') return 'label-danger';
+        if (state === 'requested') return 'label-warning';
+        return 'label-default';
+    };
+};
+]]></client_script>
+        <controller_as>c</controller_as>
+        <css>.aor-landing {
+  padding: 24px 0;
+}
+.aor-hero {
+  padding: 40px 20px 32px;
+}
+.aor-hero-icon {
+  font-size: 48px;
+  color: $brand-primary;
+  display: block;
+  margin-bottom: 16px;
+}
+.aor-hero-title {
+  font-size: 28px;
+  font-weight: 600;
+  color: $text-color;
+  margin-bottom: 8px;
+}
+.aor-stats-row {
+  margin-bottom: 24px;
+}
+.aor-stat-card {
+  border-radius: $border-radius-base;
+  transition: box-shadow 0.2s;
+  &amp;:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  }
+}
+.aor-stat-number {
+  font-size: 36px;
+  font-weight: 700;
+  margin: 8px 0 4px;
+  color: $text-color;
+}
+.aor-stat-label {
+  font-size: $font-size-small;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.aor-pending {
+  color: $brand-warning;
+}
+.aor-approved {
+  color: $brand-success;
+}
+.aor-rejected {
+  color: $brand-danger;
+}
+.aor-cta {
+  padding: 32px 0 16px;
+}
+</css>
+        <data_table>sp_instance</data_table>
+        <demo_data/>
+        <description>Landing page hero widget for Approval of Requirement section with summary stats</description>
+        <docs/>
+        <field_list/>
+        <has_preview>true</has_preview>
+        <id>msddemo_aor_landing_widget</id>
+        <internal>false</internal>
+        <link><![CDATA[function link(scope, element, attrs, controller) {
+}]]></link>
+        <name>MSD Demo AOR Landing</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    data.pending = 0;
+    data.approved = 0;
+    data.rejected = 0;
+    data.total = 0;
+    data.recentApprovals = [];
+    data.userName = '';
+
+    try {
+        var userId = gs.getUserID();
+        var userGr = new GlideRecord('sys_user');
+        if (userGr.get(userId)) {
+            data.userName = userGr.getValue('first_name') + '';
+        }
+
+        // Count pending
+        var gr = new GlideRecord('sysapproval_approver');
+        gr.addQuery('approver', userId);
+        gr.addQuery('state', 'requested');
+        gr.query();
+        data.pending = gr.getRowCount();
+
+        // Count approved (last 30 days)
+        var grApproved = new GlideRecord('sysapproval_approver');
+        grApproved.addQuery('approver', userId);
+        grApproved.addQuery('state', 'approved');
+        grApproved.addQuery('sys_updated_on', '>=', gs.daysAgo(30));
+        grApproved.query();
+        data.approved = grApproved.getRowCount();
+
+        // Count rejected (last 30 days)
+        var grRejected = new GlideRecord('sysapproval_approver');
+        grRejected.addQuery('approver', userId);
+        grRejected.addQuery('state', 'rejected');
+        grRejected.addQuery('sys_updated_on', '>=', gs.daysAgo(30));
+        grRejected.query();
+        data.rejected = grRejected.getRowCount();
+
+        data.total = data.pending + data.approved + data.rejected;
+
+        // Recent approvals
+        var grRecent = new GlideRecord('sysapproval_approver');
+        grRecent.addQuery('approver', userId);
+        grRecent.addQuery('state', '!=', 'not requested');
+        grRecent.orderByDesc('sys_updated_on');
+        grRecent.setLimit(5);
+        grRecent.query();
+        while (grRecent.next()) {
+            data.recentApprovals.push({
+                sys_id: grRecent.getUniqueValue(),
+                state: grRecent.getValue('state') + '',
+                task_display: grRecent.getDisplayValue('sysapproval') + '',
+                updated: grRecent.getDisplayValue('sys_updated_on') + ''
+            });
+        }
+    } catch(e) {
+        gs.error('AOR Landing widget error: ' + e.message);
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+        <sys_id>cd1342d3b3b34dc19ea88c7131ff7a56</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>MSD Demo AOR Landing</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_cd1342d3b3b34dc19ea88c7131ff7a56</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+        <template><![CDATA[<div class="aor-landing">
+  <!-- Header -->
+  <div class="text-center aor-hero">
+    <span class="glyphicon glyphicon-check aor-hero-icon"></span>
+    <h2 class="aor-hero-title">Approval of Requirement</h2>
+    <p class="text-muted">Welcome back, {{c.data.userName}}. Here's your approval summary.</p>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="row aor-stats-row">
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-default text-center aor-stat-card">
+        <div class="panel-body">
+          <h1 class="aor-stat-number aor-pending">{{c.data.pending}}</h1>
+          <p class="text-muted aor-stat-label">Pending</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-default text-center aor-stat-card">
+        <div class="panel-body">
+          <h1 class="aor-stat-number aor-approved">{{c.data.approved}}</h1>
+          <p class="text-muted aor-stat-label">Approved (30d)</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-default text-center aor-stat-card">
+        <div class="panel-body">
+          <h1 class="aor-stat-number aor-rejected">{{c.data.rejected}}</h1>
+          <p class="text-muted aor-stat-label">Rejected (30d)</p>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 col-sm-6 col-xs-12">
+      <div class="panel panel-default text-center aor-stat-card">
+        <div class="panel-body">
+          <h1 class="aor-stat-number">{{c.data.total}}</h1>
+          <p class="text-muted aor-stat-label">Total (30d)</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="panel panel-default">
+    <div class="panel-heading">
+      <h4 class="panel-title">
+        <span class="glyphicon glyphicon-time"></span> Recent Activity
+      </h4>
+    </div>
+    <div class="panel-body" ng-if="c.data.recentApprovals.length > 0">
+      <table class="table table-hover">
+        <thead>
+          <tr>
+            <th>Task</th>
+            <th>Status</th>
+            <th>Updated</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="item in c.data.recentApprovals track by item.sys_id">
+            <td><strong>{{item.task_display}}</strong></td>
+            <td><span class="label" ng-class="c.getStateClass(item.state)">{{item.state}}</span></td>
+            <td class="text-muted">{{item.updated}}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="panel-body text-center" ng-if="c.data.recentApprovals.length === 0">
+      <span class="glyphicon glyphicon-inbox" style="font-size:36px;opacity:0.3;display:block;margin-bottom:12px"></span>
+      <p class="text-muted">No recent approval activity.</p>
+    </div>
+  </div>
+
+  <!-- CTA Button -->
+  <div class="text-center aor-cta">
+    <button type="button" class="btn btn-primary btn-lg" ng-click="c.goToApprovals()">
+      <span class="glyphicon glyphicon-list"></span> View All Pending Approvals
+    </button>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

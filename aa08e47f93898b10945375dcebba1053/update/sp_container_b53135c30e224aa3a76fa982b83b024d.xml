@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_container">
+    <sp_container action="INSERT_OR_UPDATE">
+        <aria_label/>
+        <background_color/>
+        <background_image/>
+        <background_style>default</background_style>
+        <bootstrap_alt>false</bootstrap_alt>
+        <class_name/>
+        <container_class_name/>
+        <name>AOR Container</name>
+        <order>100</order>
+        <semantic_tag/>
+        <sp_page display_value="msddemo_aor">bbfd30b6aa9748578c907fe0255d314d</sp_page>
+        <subheader>false</subheader>
+        <sys_class_name>sp_container</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-05 02:39:38</sys_created_on>
+        <sys_id>b53135c30e224aa3a76fa982b83b024d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>AOR Container</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_container_b53135c30e224aa3a76fa982b83b024d</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-05 02:39:38</sys_updated_on>
+        <title/>
+        <width>container</width>
+    </sp_container>
+</record_update>
