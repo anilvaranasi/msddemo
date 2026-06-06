@@ -9,7 +9,6 @@ stages:
 - build
 - test
 - deploy
-- prod
 build-job:
   stage: build
   script:
@@ -27,6 +26,10 @@ lint-test-job:
   - echo "Linting code... This will take about 10 seconds."
   - sleep 10
   - echo "No lint issues found."
+sast:
+  stage: test
+include:
+- template: Security/SAST.gitlab-ci.yml
 variables:
   SERVICENOW_INSTANCE: https://dev296271.service-now.com
 deploy-job:
@@ -40,13 +43,3 @@ deploy-job:
       --header "Content-Type:application/json" \
       --data "{}" \
       --user "$SNOW_USER":"$SNOW_PASS"
-sast:
-  stage: test
-include:
-- template: Security/SAST.gitlab-ci.yml
-prod:
-    stage: prod
-    when: manual
-    allow_failure: false
-    script:
-      - echo 'prod'
