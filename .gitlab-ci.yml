@@ -9,6 +9,7 @@ stages:
 - build
 - test
 - deploy
+- prod
 build-job:
   stage: build
   script:
@@ -43,3 +44,9 @@ sast:
   stage: test
 include:
 - template: Security/SAST.gitlab-ci.yml
+prod:
+    stage: prod
+    when: manual
+    allow_failure: false
+    script:
+      - echo 'prod'
