@@ -49,7 +49,7 @@ deploy-job1:
   script:
   - echo "Call ServiceNow DevOps Change Velocity API here"
   - |-
-    curl -s -X GET "$SERVICENOW_INSTANCE/api/sn_devops/v1/devops/code/schema?resource=branch" \
+    curl -s -X GET "$SERVICENOW_INSTANCE/api/sn_devops/devops/code/schema?resource=branch" \
       --header "Accept:application/json" \
       --header "Content-Type:application/json" \
       --user "$SNOW_USER":"$SNOW_PASS"
@@ -59,7 +59,17 @@ deploy-job2:
   script:
   - echo "Call ServiceNow DevOps Change Velocity API here"
   - |-
-    curl -s -X GET "$SERVICENOW_INSTANCE/api/sn_devops/v2/devops/orchestration/changeControl?toolId=fed8f4b39385cb10945375dcebba1070&orchestrationTaskName=varanitms-group-varanitms-project-deploy-job&orchestrationTaskURL=https%253A%252F%252Fgitlab.com%252Fvaranitms-group%252Fvaranitms-project%252F-%252Fpipelines%2523deploy-job&toolType=gitlab" \
+    curl -s -X GET "$SERVICENOW_INSTANCE/api/sn_devops/devops/orchestration/changeControl?toolId=fed8f4b39385cb10945375dcebba1070&orchestrationTaskName=varanitms-group-varanitms-project-deploy-job&orchestrationTaskURL=https%253A%252F%252Fgitlab.com%252Fvaranitms-group%252Fvaranitms-project%252F-%252Fpipelines%2523deploy-job&toolType=gitlab" \
+      --header "Accept:application/json" \
+      --header "Content-Type:application/json" \
+      --user "$SNOW_USER":"$SNOW_PASS"
+deploy-job3:
+  stage: deploy
+  environment: production
+  script:
+  - echo "Call ServiceNow DevOps Change Velocity API here"
+  - |-
+    curl -s -X GET "$SERVICENOW_INSTANCE/api/sn_devops/devops/orchestration/changeInfo?toolId=fed8f4b39385cb10945375dcebba1070&pipelineName=varanitms-group-varanitms-project&stageName=deploy&buildNumber=14723240387" \
       --header "Accept:application/json" \
       --header "Content-Type:application/json" \
       --user "$SNOW_USER":"$SNOW_PASS"
