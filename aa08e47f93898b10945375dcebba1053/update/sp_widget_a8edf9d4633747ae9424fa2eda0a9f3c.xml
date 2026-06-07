@@ -89,8 +89,7 @@
 }
 .proc-cta {
   padding: 32px 0 16px;
-}
-</css>
+}</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description>Landing page hero widget for Procurement workflow section with pipeline overview</description>
