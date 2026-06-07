@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_catalog">
+  <sc_cat_item_catalog action="DELETE">
+    <sys_id>44cb43aee40640e5bc14b552290fe994</sys_id>
+    <sys_scope display_value="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+    <sys_update_name>sc_cat_item_catalog_44cb43aee40640e5bc14b552290fe994</sys_update_name>
+    <sc_cat_item>9173e55437484afcb17ab6ca8c8838c3</sc_cat_item>
+    <sc_catalog>742ce428d7211100f2d224837e61036d</sc_catalog>
+  </sc_cat_item_catalog>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="msddemo">aa08e47f93898b10945375dcebba1053</application>
+        <file_path/>
+        <instance_id>59e41c79473356186f9ce676706d4384</instance_id>
+        <instance_name>dev296271</instance_name>
+        <name>sc_cat_item_catalog_44cb43aee40640e5bc14b552290fe994</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item_catalog">
+  <sc_cat_item_catalog action="INSERT_OR_UPDATE">
+    <sys_id>44cb43aee40640e5bc14b552290fe994</sys_id>
+    <sys_scope display_value="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+    <sys_update_name>sc_cat_item_catalog_44cb43aee40640e5bc14b552290fe994</sys_update_name>
+    <sc_cat_item>9173e55437484afcb17ab6ca8c8838c3</sc_cat_item>
+    <sc_catalog>742ce428d7211100f2d224837e61036d</sc_catalog>
+  </sc_cat_item_catalog>
+</record_update>]]></payload>
+        <payload_hash>997633148</payload_hash>
+        <record_name/>
+        <reverted_from/>
+        <source>412b1d4693194790945375dcebba10f8</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 04:16:56</sys_created_on>
+        <sys_id>e62bdd4693194790945375dcebba10a3</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>19ea04c52310000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 04:16:56</sys_updated_on>
+        <type>Catalog Items Catalog</type>
+        <update_guid>a62bdd460e194790ae9518802684f8a2</update_guid>
+        <update_guid_history>a62bdd460e194790ae9518802684f8a2:997633148</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Technical Catalog.Request Update Digital Product">35eaa7c693d1c790945375dcebba10ec</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 14:44:56</sys_created_on>
+        <sys_db_object display_value="" name="sc_cat_item_catalog">sc_cat_item_catalog</sys_db_object>
+        <sys_id>52cd818e8b154718b8ad0bcd2761e984</sys_id>
+        <sys_metadata>44cb43aee40640e5bc14b552290fe994</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Technical Catalog.Request Update Digital Product</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_parent display_value="">9173e55437484afcb17ab6ca8c8838c3</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_scope_delete display_value="">4eb26c58f80b4b6894b028d29be6ce90</sys_scope_delete>
+        <sys_update_name>sc_cat_item_catalog_44cb43aee40640e5bc14b552290fe994</sys_update_name>
+        <sys_update_version display_value="sc_cat_item_catalog_44cb43aee40640e5bc14b552290fe994">e62bdd4693194790945375dcebba10a3</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 14:44:56</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>
