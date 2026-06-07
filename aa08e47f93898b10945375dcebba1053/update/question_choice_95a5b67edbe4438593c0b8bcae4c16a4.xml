@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>2</order>
+        <published_ref/>
+        <question display_value="Operational Status">b44cba1d777f4ecea0df7abc55d1d83e</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 04:16:55</sys_created_on>
+        <sys_id>95a5b67edbe4438593c0b8bcae4c16a4</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Under Development</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>question_choice_95a5b67edbe4438593c0b8bcae4c16a4</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 04:16:55</sys_updated_on>
+        <text>Under Development</text>
+        <value>under_development</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=95a5b67edbe4438593c0b8bcae4c16a4"/>
+</record_update>
