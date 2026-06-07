@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item">
+  <sc_cat_item action="DELETE">
+    <sys_id>e78bea9bf49842f4b108d28d46895f9d</sys_id>
+    <sys_scope display_value="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+    <sys_update_name>sc_cat_item_e78bea9bf49842f4b108d28d46895f9d</sys_update_name>
+    <access_type>restricted</access_type>
+    <active>true</active>
+    <availability>on_both</availability>
+    <billable>false</billable>
+    <category/>
+    <checked_out/>
+    <cost>0</cost>
+    <custom_cart/>
+    <delivery_plan/>
+    <delivery_plan_script/>
+    <delivery_time>1970-01-03 00:00:00</delivery_time>
+    <description/>
+    <display_price_property>non_zero</display_price_property>
+    <entitlement_script/>
+    <flow_designer_flow>851598c8537eb110a147ddeeff7b12ce</flow_designer_flow>
+    <fulfillment_automation_level>semi_automated</fulfillment_automation_level>
+    <group/>
+    <hide_sp>false</hide_sp>
+    <icon/>
+    <ignore_price>true</ignore_price>
+    <image/>
+    <location/>
+    <make_item_non_conversational>false</make_item_non_conversational>
+    <mandatory_attachment>false</mandatory_attachment>
+    <meta/>
+    <mobile_hide_price>false</mobile_hide_price>
+    <mobile_picture/>
+    <mobile_picture_type>use_desktop_picture</mobile_picture_type>
+    <model/>
+    <name>Request New Digital Product</name>
+    <no_attachment_v2>false</no_attachment_v2>
+    <no_cart>false</no_cart>
+    <no_cart_v2>false</no_cart_v2>
+    <no_delivery_time_v2>false</no_delivery_time_v2>
+    <no_order>false</no_order>
+    <no_order_now>false</no_order_now>
+    <no_proceed_checkout>false</no_proceed_checkout>
+    <no_quantity>false</no_quantity>
+    <no_quantity_v2>false</no_quantity_v2>
+    <no_save_as_draft>false</no_save_as_draft>
+    <no_search>false</no_search>
+    <no_wishlist_v2>false</no_wishlist_v2>
+    <omit_price>false</omit_price>
+    <order>0</order>
+    <owner/>
+    <picture/>
+    <recurring_frequency/>
+    <request_method>submit</request_method>
+    <roles/>
+    <sc_catalogs>742ce428d7211100f2d224837e61036d,e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+    <short_description>Submit a request to register a new digital product</short_description>
+    <show_variable_help_on_load>false</show_variable_help_on_load>
+    <start_closed>false</start_closed>
+    <state/>
+    <taxonomy_topic/>
+    <type>item</type>
+    <use_sc_layout>true</use_sc_layout>
+    <vendor/>
+    <version>1</version>
+    <view/>
+    <visible_bundle>true</visible_bundle>
+    <visible_guide>true</visible_guide>
+    <visible_standalone>true</visible_standalone>
+    <workflow/>
+  </sc_cat_item>
+<sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="msddemo">aa08e47f93898b10945375dcebba1053</application>
+        <file_path/>
+        <instance_id>59e41c79473356186f9ce676706d4384</instance_id>
+        <instance_name>dev296271</instance_name>
+        <name>sc_cat_item_e78bea9bf49842f4b108d28d46895f9d</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sc_cat_item">
+  <sc_cat_item action="INSERT_OR_UPDATE">
+    <sys_id>e78bea9bf49842f4b108d28d46895f9d</sys_id>
+    <sys_scope display_value="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+    <sys_update_name>sc_cat_item_e78bea9bf49842f4b108d28d46895f9d</sys_update_name>
+    <access_type>restricted</access_type>
+    <active>true</active>
+    <availability>on_both</availability>
+    <billable>false</billable>
+    <category/>
+    <checked_out/>
+    <cost>0</cost>
+    <custom_cart/>
+    <delivery_plan/>
+    <delivery_plan_script/>
+    <delivery_time>1970-01-03 00:00:00</delivery_time>
+    <description/>
+    <display_price_property>non_zero</display_price_property>
+    <entitlement_script/>
+    <flow_designer_flow>851598c8537eb110a147ddeeff7b12ce</flow_designer_flow>
+    <fulfillment_automation_level>semi_automated</fulfillment_automation_level>
+    <group/>
+    <hide_sp>false</hide_sp>
+    <icon/>
+    <ignore_price>true</ignore_price>
+    <image/>
+    <location/>
+    <make_item_non_conversational>false</make_item_non_conversational>
+    <mandatory_attachment>false</mandatory_attachment>
+    <meta/>
+    <mobile_hide_price>false</mobile_hide_price>
+    <mobile_picture/>
+    <mobile_picture_type>use_desktop_picture</mobile_picture_type>
+    <model/>
+    <name>Request New Digital Product</name>
+    <no_attachment_v2>false</no_attachment_v2>
+    <no_cart>false</no_cart>
+    <no_cart_v2>false</no_cart_v2>
+    <no_delivery_time_v2>false</no_delivery_time_v2>
+    <no_order>false</no_order>
+    <no_order_now>false</no_order_now>
+    <no_proceed_checkout>false</no_proceed_checkout>
+    <no_quantity>false</no_quantity>
+    <no_quantity_v2>false</no_quantity_v2>
+    <no_save_as_draft>false</no_save_as_draft>
+    <no_search>false</no_search>
+    <no_wishlist_v2>false</no_wishlist_v2>
+    <omit_price>false</omit_price>
+    <order>0</order>
+    <owner/>
+    <picture/>
+    <recurring_frequency/>
+    <request_method>submit</request_method>
+    <roles/>
+    <sc_catalogs>742ce428d7211100f2d224837e61036d,e0d08b13c3330100c8b837659bba8fb4</sc_catalogs>
+    <short_description>Submit a request to register a new digital product</short_description>
+    <show_variable_help_on_load>false</show_variable_help_on_load>
+    <start_closed>false</start_closed>
+    <state/>
+    <taxonomy_topic/>
+    <type>item</type>
+    <use_sc_layout>true</use_sc_layout>
+    <vendor/>
+    <version>1</version>
+    <view/>
+    <visible_bundle>true</visible_bundle>
+    <visible_guide>true</visible_guide>
+    <visible_standalone>true</visible_standalone>
+    <workflow/>
+  </sc_cat_item>
+</record_update>]]></payload>
+        <payload_hash>1203889537</payload_hash>
+        <record_name>Request New Digital Product</record_name>
+        <reverted_from/>
+        <source>412b1d4693194790945375dcebba10f8</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 04:16:57</sys_created_on>
+        <sys_id>362bdd4693194790945375dcebba10c1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>19ea04c52f00000001</sys_recorded_at>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 04:16:57</sys_updated_on>
+        <type>Catalog Item</type>
+        <update_guid>f22bdd46a6194790a44f140e3e08b8c0</update_guid>
+        <update_guid_history>f22bdd46a6194790a44f140e3e08b8c0:1203889537</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete display_value="Request New Digital Product">12ea2bc693d1c790945375dcebba1013</sys_audit_delete>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 14:44:59</sys_created_on>
+        <sys_db_object display_value="" name="sc_cat_item">sc_cat_item</sys_db_object>
+        <sys_id>605d21dcdb3b425ea9bfd07e5a1bebc4</sys_id>
+        <sys_metadata>e78bea9bf49842f4b108d28d46895f9d</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Request New Digital Product</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_scope_delete display_value="">4eb26c58f80b4b6894b028d29be6ce90</sys_scope_delete>
+        <sys_update_name>sc_cat_item_e78bea9bf49842f4b108d28d46895f9d</sys_update_name>
+        <sys_update_version display_value="sc_cat_item_e78bea9bf49842f4b108d28d46895f9d">362bdd4693194790945375dcebba10c1</sys_update_version>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 14:44:59</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

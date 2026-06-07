@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>3</order>
+        <published_ref/>
+        <question display_value="System Criticality">6edfbc0b6d25447cbaebd2a2ec3b2dfc</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 04:16:54</sys_created_on>
+        <sys_id>00e2e6d6474e464490a22dec6fd486fa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Medium</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>question_choice_00e2e6d6474e464490a22dec6fd486fa</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 04:16:54</sys_updated_on>
+        <text>Medium</text>
+        <value>medium</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=00e2e6d6474e464490a22dec6fd486fa"/>
+</record_update>
