@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="question_choice">
+    <question_choice action="INSERT_OR_UPDATE">
+        <inactive>false</inactive>
+        <order>3</order>
+        <published_ref/>
+        <question display_value="Data Security Classification">735280d031fe4c0fb23d263ada34e68b</question>
+        <sys_class_name>question_choice</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-07 04:16:55</sys_created_on>
+        <sys_id>3aa490f6ef4b4c03927739c8d30dbd23</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Confidential</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>question_choice_3aa490f6ef4b4c03927739c8d30dbd23</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-07 04:16:55</sys_updated_on>
+        <text>Confidential</text>
+        <value>confidential</value>
+    </question_choice>
+    <fx_price action="delete_multiple" query="id=3aa490f6ef4b4c03927739c8d30dbd23"/>
+</record_update>

@@ -67,8 +67,7 @@
 }
 .aor-cta {
   padding: 32px 0 16px;
-}
-</css>
+}</css>
         <data_table>sp_instance</data_table>
         <demo_data/>
         <description>Landing page hero widget for Approval of Requirement section with summary stats</description>
