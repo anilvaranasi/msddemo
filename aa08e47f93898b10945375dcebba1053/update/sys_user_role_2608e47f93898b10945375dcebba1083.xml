@@ -2,7 +2,7 @@
     <sys_user_role action="INSERT_OR_UPDATE">
         <assignable_by/>
         <can_delegate>true</can_delegate>
-        <description>Default admin role</description>
+        <description/>
         <elevated_privilege>false</elevated_privilege>
         <federated_id>5ZPKz7cWiaEodH6mbsnGrln+CcavA6zjco9Xgysd5Kc=</federated_id>
         <grantable>true</grantable>
