@@ -95,7 +95,7 @@
         },
         {
             title: 'Procurement Tracker',
-            description: 'Track procurement requests and monitor their progress through each stage.',
+            description: 'track procurement requests and monitor their status.',
             icon: 'glyphicon-shopping-cart',
             page: 'procurement_tracker'
         }
