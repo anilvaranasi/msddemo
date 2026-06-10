@@ -41,6 +41,7 @@ sonarcloud-check:
     - merge_requests
     - master
     - develop
+    - mydev
 
 
 build-job:       # This job runs in the build stage, which runs first.
