@@ -167,26 +167,26 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-05 05:22:49</sys_created_on>
         <sys_id>a8edf9d4633747ae9424fa2eda0a9f3c</sys_id>
-        <sys_mod_count>5</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_name>MSD Demo Procurement Landing</sys_name>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
         <sys_policy/>
         <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
         <sys_update_name>sp_widget_a8edf9d4633747ae9424fa2eda0a9f3c</sys_update_name>
-        <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-06-10 07:42:24</sys_updated_on>
+        <sys_updated_by>fulfiller.proc.1@msd.gov.sg</sys_updated_by>
+        <sys_updated_on>2026-06-10 10:50:48</sys_updated_on>
         <template><![CDATA[<div class="proc-landing">
   <!-- Header -->
   <div class="text-center proc-hero">
     <span class="glyphicon glyphicon-shopping-cart proc-hero-icon"></span>
     <h2 class="proc-hero-title">Procurement Workflow</h2>
-    <p class="text-muted">Hello, {{c.data.userName}}. Track your procurement requests and status of those requests.</p>
+    <p class="text-muted">Hello, {{c.data.userName}}. Track your procurement requests and status of the requests.</p>
   </div>
 
   <!-- Pipeline Summary -->
   <div class="proc-pipeline">
     <div class="row">
-      <div class="col-md-4 col-sm-4 col-xs-12">
+      <div class="col-md-4 colsm-4 col-xs-12">
         <div class="proc-pipeline-stage proc-stage-requested">
           <div class="proc-stage-count">{{c.data.requested}}</div>
           <div class="proc-stage-label">Requested</div>
