@@ -36,6 +36,12 @@ sonarcloud-check:
     paths:
       - .sonar/cache
   script:
+    - echo "Project key from properties:"
+    - grep sonar.projectKey sonar-project.properties || true
+    - echo "Organization from properties:"
+    - grep sonar.organization sonar-project.properties || true
+    - echo "SONAR_TOKEN ${#SONAR_TOKEN}"
+    - sonar-scanner -X
     - sonar-scanner
   only:
     - merge_requests
