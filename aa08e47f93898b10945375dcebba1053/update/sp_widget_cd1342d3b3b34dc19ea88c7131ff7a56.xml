@@ -147,20 +147,20 @@
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-05 05:22:49</sys_created_on>
         <sys_id>cd1342d3b3b34dc19ea88c7131ff7a56</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>MSD Demo AOR Landing</sys_name>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
         <sys_policy/>
         <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
         <sys_update_name>sp_widget_cd1342d3b3b34dc19ea88c7131ff7a56</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
-        <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+        <sys_updated_on>2026-06-10 07:40:14</sys_updated_on>
         <template><![CDATA[<div class="aor-landing">
   <!-- Header -->
   <div class="text-center aor-hero">
     <span class="glyphicon glyphicon-check aor-hero-icon"></span>
     <h2 class="aor-hero-title">Approval of Requirement</h2>
-    <p class="text-muted">Welcome back, {{c.data.userName}}. Here's your approval summary.</p>
+    <p class="text-muted">Welcome back, {{c.data.userName}}. Here is your approval summary.</p>
   </div>
 
   <!-- Stats Cards -->
