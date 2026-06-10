@@ -40,8 +40,7 @@ sonarcloud-check:
     - grep sonar.projectKey sonar-project.properties || true
     - echo "Organization from properties:"
     - grep sonar.organization sonar-project.properties || true
-    - echo "SONAR_TOKEN ${#SONAR_TOKEN}"
-    - sonar-scanner -X
+    - echo "SONAR_TOKEN $SONAR_TOKEN"
     - sonar-scanner
   only:
     - merge_requests
