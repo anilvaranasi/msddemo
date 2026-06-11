@@ -19,6 +19,7 @@
 variables:
   SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"  # Defines the location of the analysis task cache
   GIT_DEPTH: "0"  # Tells git to fetch all the branches of the project, required by the analysis task
+  SERVICENOW_INSTANCE: https://dev296271.service-now.com
 
 stages:          # List of stages for jobs, and their order of execution
   - sonarcloud-check
@@ -70,9 +71,11 @@ sast:
   stage: test
 include:
 - template: Security/SAST.gitlab-ci.yml
-variables:
-  SERVICENOW_INSTANCE: https://dev296271.service-now.com
-
+  script:
+  - test -f gl-sast-report.json
+  - grep -q '"vulnerabilities":\[\]' gl-sast-report.json && exit 0
+  - echo "SAST vulnerabilities found"
+  - exit 1
 deploy-job:
   stage: deploy
   environment: production
