@@ -7,7 +7,7 @@ stages:
   - sonarcloud-check
   - build
   - test
-  - gate
+  - security
   - deploy
 
 include:
@@ -24,11 +24,6 @@ sonarcloud-check:
     paths:
       - .sonar/cache
   script:
-    - echo "Project key from properties:"
-    - grep sonar.projectKey sonar-project.properties || true
-    - echo "Organization from properties:"
-    - grep sonar.organization sonar-project.properties || true
-    - echo "SONAR_TOKEN is configured"
     - sonar-scanner
   only:
     - merge_requests
@@ -38,32 +33,62 @@ sonarcloud-check:
 
 build-job:
   stage: build
+  image: node:20
   script:
-    - echo "Compiling the code..."
-    - echo "Compile complete."
+    - npm install
+    - tar -czf app.tar.gz app.js package.json package-lock.json
+  artifacts:
+    paths:
+      - app.tar.gz
+  only:
+    - merge_requests
+    - main
+    - Prod
+    - mydev
 
 unit-test-job:
   stage: test
+  image: node:20
   script:
     - echo "Running unit tests..."
-    - sleep 10
-    - echo "Code coverage is 90%"
+  only:
+    - merge_requests
+    - main
+    - Prod
+    - mydev
 
 lint-test-job:
   stage: test
+  image: node:20
   script:
     - echo "Linting code..."
-    - sleep 5
-    - echo "No lint issues found."
+  only:
+    - merge_requests
+    - main
+    - Prod
+    - mydev
 
-demo-security-gate:
-  stage: gate
-  image: alpine:latest
+jfrog-publish:
+  stage: security
+  image: releases-docker.jfrog.io/jfrog/jfrog-cli-v2-jf:latest
+  dependencies:
+    - build-job
   script:
-    - echo "Security scans completed."
-    - echo "Review findings in GitLab Security tab / Merge Request widget."
-    - echo "Failing intentionally for demo visibility before deploy."
-    - exit 1
+    - jf c add demo-server --url="$JF_URL" --access-token="$JF_ACCESS_TOKEN" --interactive=false
+    - jf rt ping --server-id=demo-server
+    - jf rt upload "app.tar.gz" "generic-local/gitlab-demo/app.tar.gz" --server-id=demo-server
+  only:
+    - merge_requests
+    - main
+    - Prod
+    - mydev
+
+jfrog-xray-scan:
+  stage: security
+  image: releases-docker.jfrog.io/jfrog/jfrog-cli-v2-jf:latest
+  script:
+    - jf c add demo-server --url="$JF_URL" --access-token="$JF_ACCESS_TOKEN" --interactive=false
+    - jf audit --npm --fail=true
   only:
     - merge_requests
     - main
@@ -75,3 +100,8 @@ deploy-job:
   environment: production
   script:
     - echo "No deployment issues found."
+  only:
+    - merge_requests
+    - main
+    - Prod
+    - mydev
