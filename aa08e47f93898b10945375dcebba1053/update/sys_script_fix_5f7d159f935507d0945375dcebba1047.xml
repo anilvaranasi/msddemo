@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_fix">
+    <sys_script_fix action="INSERT_OR_UPDATE">
+        <before>false</before>
+        <description/>
+        <name>SASTFailScript</name>
+        <record_for_rollback>true</record_for_rollback>
+        <script><![CDATA[const express = require('express');
+const { exec } = require('child_process');
+
+const app = express();
+
+app.get('/ping', (req, res) => {
+  const host = req.query.host || '127.0.0.1';
+  exec('ping -c 1 ' + host, (err, stdout, stderr) => {
+    if (err) {
+      return res.status(500).send(stderr || err.message);
+    }
+    res.send(stdout);
+  });
+});
+
+app.listen(3000, () => {
+  console.log('Demo app listening on port 3000');
+});
+]]></script>
+        <sys_class_name>sys_script_fix</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-11 01:39:44</sys_created_on>
+        <sys_id>5f7d159f935507d0945375dcebba1047</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SASTFailScript</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_script_fix_5f7d159f935507d0945375dcebba1047</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-11 01:39:44</sys_updated_on>
+        <unloadable>false</unloadable>
+    </sys_script_fix>
+</record_update>
