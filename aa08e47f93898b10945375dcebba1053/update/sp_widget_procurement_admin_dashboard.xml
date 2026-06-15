@@ -65,7 +65,8 @@
     };
 }
 ]]></client_script>
-        <css><![CDATA[.admin-dashboard .panel-heading {
+        <controller_as/>
+        <css>.admin-dashboard .panel-heading {
     background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
     color: #fff;
     border-radius: 4px 4px 0 0;
@@ -153,8 +154,11 @@
 .admin-modal .detail-row:last-child { border-bottom: none; }
 .admin-modal .detail-label { color: #888; font-weight: 500; }
 .admin-modal .detail-value { font-weight: 600; color: #333; }
-]]></css>
+</css>
+        <data_table/>
+        <demo_data/>
         <description>Admin dashboard showing all procurement requests, analytics and spend overview across all users</description>
+        <docs/>
         <field_list/>
         <has_preview>false</has_preview>
         <id>procurement_admin_dashboard</id>

@@ -1,4 +1,4 @@
-<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script">
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
     <sys_script action="INSERT_OR_UPDATE">
         <abort_action>false</abort_action>
         <access>package_private</access>
@@ -14,11 +14,11 @@
         <collection>u_procurement_po</collection>
         <condition>current.u_state.changesTo('received')</condition>
         <description>Auto-creates a payment record when a PO is marked as received</description>
-        <execute_function/>
-        <filter_condition>u_stateINreceived</filter_condition>
+        <execute_function>false</execute_function>
+        <filter_condition table="u_procurement_po">u_stateINreceived</filter_condition>
         <is_rest>false</is_rest>
         <message/>
-        <name>Procurement - Auto Create Payment on PO Receipt</name>
+        <name>Procurement - Auto Create Payment on PO </name>
         <order>200</order>
         <priority>100</priority>
         <rest_method/>
@@ -70,15 +70,20 @@
         <sys_class_name>sys_script</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
         <sys_id>proc_br_003_payment_workflow</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>Procurement - Auto Create Payment on PO Receipt</sys_name>
+        <sys_overrides/>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
         <sys_policy/>
         <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
         <sys_update_name>sys_script_procurement_payment_workflow</sys_update_name>
         <sys_updated_by>admin</sys_updated_by>
         <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template/>
         <when>after</when>
     </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=proc_br_003_payment_workflow"/>
 </record_update>

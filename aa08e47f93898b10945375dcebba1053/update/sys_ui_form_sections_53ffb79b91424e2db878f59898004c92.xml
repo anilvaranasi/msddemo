@@ -3,7 +3,7 @@
         <sys_ui_form_section action="INSERT_OR_UPDATE">
             <position>0</position>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:53</sys_created_on>
+            <sys_created_on>2026-06-07 04:17:01</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
             <sys_id>8a318c1b775e42b489d322e56c501cdc</sys_id>
@@ -12,7 +12,7 @@
             <sys_ui_form display_value="x_146833_msddemo_digital_product" name="x_146833_msddemo_digital_product" sys_domain="global" view="Default view">53ffb79b91424e2db878f59898004c92</sys_ui_form>
             <sys_ui_section caption="General" display_value="General" name="x_146833_msddemo_digital_product" sys_domain="global" view="Default view">3d3f0349e5aa4b00ae7e380c6c85705c</sys_ui_section>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:53</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:17:01</sys_updated_on>
         </sys_ui_form_section>
         <sys_ui_form action="INSERT_OR_UPDATE">
             <name>x_146833_msddemo_digital_product</name>

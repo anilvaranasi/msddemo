@@ -6,6 +6,7 @@
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-06-04 08:48:33</sys_created_on>
+            <sys_id>f398595f3d654fa1b6a4f4f8f71dfb52</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_name>license_type</sys_name>
             <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
@@ -26,12 +27,13 @@
             <sequence>0</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:58</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>1e789601e28c4594a2e8f79bac4865ab</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:58</sys_updated_on>
             <value>perpetual</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -45,12 +47,13 @@
             <sequence>1</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:58</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>c8e0fac5e5374e139648ac2c9dcc8df6</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:58</sys_updated_on>
             <value>subscription</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -64,12 +67,13 @@
             <sequence>2</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:58</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>4e85bb6b251543c59b5bc6adeadecfba</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:58</sys_updated_on>
             <value>trial</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -83,12 +87,13 @@
             <sequence>3</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:58</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>66707f1bd7734b03bc380c26dc6034e9</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:58</sys_updated_on>
             <value>freeware</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -102,12 +107,13 @@
             <sequence>4</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:58</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>074b7adabbc14eb3990733706b1e0f00</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:58</sys_updated_on>
             <value>open_source</value>
         </sys_choice>
     </sys_choice>

@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sp_page">
     <sp_page action="INSERT_OR_UPDATE">
-        <acl/>
         <category>custom</category>
-        <css><![CDATA[/* Procurement Portal Page Styles */
+        <css>/* Procurement Portal Page Styles */
 .procurement-page-header {
     background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
     color: #fff;
@@ -21,15 +20,16 @@
     margin: 0;
     opacity: 0.9;
 }
-]]></css>
-        <description>Procurement Management Portal Page - Submit, track and approve procurement requests</description>
+</css>
         <draft>false</draft>
+        <dynamic_title_structure/>
+        <human_readable_url_structure/>
         <id>procurement</id>
         <internal>false</internal>
-        <login_page>false</login_page>
-        <max_width/>
+        <omit_watcher>false</omit_watcher>
         <public>false</public>
         <roles/>
+        <seo_script/>
         <short_description>Procurement Management</short_description>
         <sys_class_name>sp_page</sys_class_name>
         <sys_created_by>admin</sys_created_by>
@@ -44,5 +44,7 @@
         <sys_updated_by>admin</sys_updated_by>
         <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
         <title>Procurement Management</title>
+        <use_seo_script>false</use_seo_script>
     </sp_page>
+    <sys_translated_text action="delete_multiple" query="documentkey=proc_page_001_procurement"/>
 </record_update>

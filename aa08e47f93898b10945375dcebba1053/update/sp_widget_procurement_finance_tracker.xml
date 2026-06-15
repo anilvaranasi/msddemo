@@ -86,7 +86,8 @@
     };
 }
 ]]></client_script>
-        <css><![CDATA[.finance-tracker .panel-heading {
+        <controller_as/>
+        <css>.finance-tracker .panel-heading {
     background: linear-gradient(135deg, #6c3483 0%, #9b59b6 100%);
     color: #fff;
     border-radius: 4px 4px 0 0;
@@ -195,8 +196,11 @@
 .pay-timeline .tl-icon.pending { background: #dde3ea; color: #999; }
 .pay-timeline .tl-content h5   { margin: 0 0 2px 0; font-size: 13px; font-weight: 600; }
 .pay-timeline .tl-content p    { margin: 0; font-size: 12px; color: #888; }
-]]></css>
+</css>
+        <data_table/>
+        <demo_data/>
         <description>Finance payment tracking widget showing payment status and spend analytics</description>
+        <docs/>
         <field_list/>
         <has_preview>false</has_preview>
         <id>procurement_finance_tracker</id>

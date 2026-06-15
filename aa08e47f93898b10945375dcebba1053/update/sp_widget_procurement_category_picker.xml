@@ -83,7 +83,8 @@
     };
 }
 ]]></client_script>
-        <css><![CDATA[.taxonomy-picker .panel-heading {
+        <controller_as/>
+        <css>.taxonomy-picker .panel-heading {
     background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
     color: #fff;
     border-radius: 4px 4px 0 0;
@@ -162,8 +163,11 @@
 }
 .step-indicator .step.active .step-label,
 .step-indicator .step.done .step-label { color: #1a6496; font-weight: 600; }
-]]></css>
+</css>
+        <data_table/>
+        <demo_data/>
         <description>Taxonomy-driven category picker widget for procurement requests</description>
+        <docs/>
         <field_list/>
         <has_preview>false</has_preview>
         <id>procurement_category_picker</id>

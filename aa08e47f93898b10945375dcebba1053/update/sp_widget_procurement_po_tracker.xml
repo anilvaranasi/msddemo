@@ -86,7 +86,8 @@
     };
 }
 ]]></client_script>
-        <css><![CDATA[.po-tracker .panel-heading {
+        <controller_as/>
+        <css>.po-tracker .panel-heading {
     background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
     color: #fff;
     border-radius: 4px 4px 0 0;
@@ -223,8 +224,11 @@
 .po-stat-card.open     { background: #2980b9; }
 .po-stat-card.received { background: #27ae60; }
 .po-stat-card.closed   { background: #7f8c8d; }
-]]></css>
+</css>
+        <data_table/>
+        <demo_data/>
         <description>PO Tracking widget showing purchase order status and timeline for requesters</description>
+        <docs/>
         <field_list/>
         <has_preview>false</has_preview>
         <id>procurement_po_tracker</id>

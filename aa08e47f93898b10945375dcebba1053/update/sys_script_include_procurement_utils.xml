@@ -2,10 +2,13 @@
     <sys_script_include action="INSERT_OR_UPDATE">
         <access>public</access>
         <active>true</active>
+        <api_name>x_146833_msddemo.ProcurementUtils</api_name>
         <caller_access>1</caller_access>
         <client_callable>true</client_callable>
         <description>Utility Script Include for Procurement Management Portal</description>
+        <mobile_callable>false</mobile_callable>
         <name>ProcurementUtils</name>
+        <sandbox_callable>true</sandbox_callable>
         <script><![CDATA[var ProcurementUtils = Class.create();
 ProcurementUtils.prototype = Object.extendsObject(AbstractAjaxProcessor, {
 
@@ -97,7 +100,7 @@ ProcurementUtils.prototype = Object.extendsObject(AbstractAjaxProcessor, {
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-15 00:00:00</sys_created_on>
-        <sys_id>proc_utils_001_procurement_mgmt_si</sys_id>
+        <sys_id>proc_utils_001_procurement_mgmt_</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>ProcurementUtils</sys_name>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>

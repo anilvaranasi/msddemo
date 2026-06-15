@@ -6,6 +6,7 @@
             <sys_class_name>sys_choice_set</sys_class_name>
             <sys_created_by>admin</sys_created_by>
             <sys_created_on>2026-06-04 08:48:33</sys_created_on>
+            <sys_id>1d5f792d0d60413eb07aca76e08de2de</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_name>product_type</sys_name>
             <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
@@ -26,12 +27,13 @@
             <sequence>0</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>33ad9950b3e2466e82da414c2472b7e8</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>software</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -45,12 +47,13 @@
             <sequence>1</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>a523d98e9e7a4e3680c6385e4b9fd83d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>ebook</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -64,12 +67,13 @@
             <sequence>2</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>f2f8c84d3d0c41b49a37d179dd396793</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>music</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -83,12 +87,13 @@
             <sequence>3</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>9c275694b8914632b570f462449eee8d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>video</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -102,12 +107,13 @@
             <sequence>4</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>7cee3f759e094539be75dc59fe3711b0</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>game</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -121,12 +127,13 @@
             <sequence>5</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>721156e83c694b37b56fba8d93334a16</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>saas</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -140,12 +147,13 @@
             <sequence>6</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>d56313d3b43943068e360d7d508e5c07</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>course</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -159,12 +167,13 @@
             <sequence>7</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>6f8277164a934d00b6cf54a68df53455</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>template</value>
         </sys_choice>
         <sys_choice action="INSERT_OR_UPDATE">
@@ -178,12 +187,13 @@
             <sequence>8</sequence>
             <synonyms/>
             <sys_created_by>admin</sys_created_by>
-            <sys_created_on>2026-06-05 05:22:49</sys_created_on>
+            <sys_created_on>2026-06-07 04:16:59</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
+            <sys_id>700129b51d11431fad0dc41b481eddef</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_updated_by>admin</sys_updated_by>
-            <sys_updated_on>2026-06-05 05:22:49</sys_updated_on>
+            <sys_updated_on>2026-06-07 04:16:59</sys_updated_on>
             <value>other</value>
         </sys_choice>
     </sys_choice>

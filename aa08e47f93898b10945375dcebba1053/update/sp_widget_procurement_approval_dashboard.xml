@@ -22,7 +22,8 @@
     };
 }
 ]]></client_script>
-        <css><![CDATA[.approval-dashboard .panel-heading {
+        <controller_as/>
+        <css>.approval-dashboard .panel-heading {
     background: #1a6496;
     color: #fff;
     border-radius: 4px 4px 0 0;
@@ -39,8 +40,11 @@
     color: #1a6496;
     margin-top: 0;
 }
-]]></css>
+</css>
+        <data_table/>
+        <demo_data/>
         <description>Dashboard for managers to approve or reject procurement requests</description>
+        <docs/>
         <field_list/>
         <has_preview>false</has_preview>
         <id>procurement_approval_dashboard</id>
@@ -90,7 +94,7 @@
         <sys_class_name>sp_widget</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-15 00:00:00</sys_created_on>
-        <sys_id>proc_widget_003_approval_dashboard</sys_id>
+        <sys_id>proc_widget_003_approval_dashboa</sys_id>
         <sys_mod_count>0</sys_mod_count>
         <sys_name>Procurement Approval Dashboard</sys_name>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>

@@ -48,6 +48,7 @@
         <sys_class_name>sys_dictionary</sys_class_name>
         <sys_created_by>admin</sys_created_by>
         <sys_created_on>2026-06-04 08:48:34</sys_created_on>
+        <sys_id>05cc26aae6b84495b7362f955abcb8a1</sys_id>
         <sys_name>Product Name</sys_name>
         <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
         <sys_policy/>
