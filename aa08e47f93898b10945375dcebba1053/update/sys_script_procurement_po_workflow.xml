@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>true</change_fields>
+        <client_callable>false</client_callable>
+        <collection>u_procurement_request</collection>
+        <condition>current.u_state.changesTo('approved')</condition>
+        <description>Automatically creates a PO record when a procurement request is approved</description>
+        <execute_function/>
+        <filter_condition>u_stateINapproved</filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Procurement - Auto Create PO on Approval</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+    // Only trigger when state changes to 'approved'
+    if (!current.u_state.changesTo('approved')) return;
+
+    // Generate PO Number
+    var poPrefix = 'PO';
+    var poGr = new GlideRecord('u_procurement_po');
+    poGr.orderByDesc('sys_created_on');
+    poGr.setLimit(1);
+    poGr.query();
+
+    var nextPO = 1;
+    if (poGr.next()) {
+        var lastPO = poGr.getValue('u_po_number');
+        if (lastPO && lastPO.indexOf(poPrefix) === 0) {
+            nextPO = parseInt(lastPO.replace(poPrefix, '')) + 1;
+        }
+    }
+    var poNumber = poPrefix + String(nextPO).padStart(6, '0');
+
+    // Create PO Record
+    var po = new GlideRecord('u_procurement_po');
+    po.initialize();
+    po.u_po_number            = poNumber;
+    po.u_procurement_request  = current.getUniqueValue();
+    po.u_vendor_name          = current.u_vendor_name;
+    po.u_item_description     = current.u_item_description;
+    po.u_quantity             = current.u_quantity;
+    po.u_unit_price           = current.u_unit_price;
+    po.u_total_cost           = current.u_total_cost;
+    po.u_requested_by         = current.u_requested_by;
+    po.u_required_date        = current.u_required_date;
+    po.u_state                = 'open';
+    po.insert();
+
+    // Update procurement request with PO number and state
+    current.u_po_number = poNumber;
+    current.u_state     = 'po_created';
+    // Note: current.update() is not needed in business rules - changes are auto-saved
+
+    gs.log('PO Created: ' + poNumber + ' for Procurement Request: ' + current.getValue('number'), 'ProcurementWorkflow');
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_br_002_po_workflow</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement - Auto Create PO on Approval</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_script_procurement_po_workflow</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <when>after</when>
+    </sys_script>
+</record_update>

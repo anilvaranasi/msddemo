@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_page">
+    <sp_page action="INSERT_OR_UPDATE">
+        <acl/>
+        <category>custom</category>
+        <css><![CDATA[/* Procurement Portal Page Styles */
+.procurement-page-header {
+    background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
+    color: #fff;
+    padding: 30px 20px;
+    margin-bottom: 25px;
+    border-radius: 6px;
+    text-align: center;
+}
+.procurement-page-header h1 {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+.procurement-page-header p {
+    font-size: 15px;
+    margin: 0;
+    opacity: 0.9;
+}
+]]></css>
+        <description>Procurement Management Portal Page - Submit, track and approve procurement requests</description>
+        <draft>false</draft>
+        <id>procurement</id>
+        <internal>false</internal>
+        <login_page>false</login_page>
+        <max_width/>
+        <public>false</public>
+        <roles/>
+        <short_description>Procurement Management</short_description>
+        <sys_class_name>sp_page</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_page_001_procurement</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>procurement</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_page_procurement</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <title>Procurement Management</title>
+    </sp_page>
+</record_update>

@@ -1,0 +1,452 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+    c.selectedCategory    = null;
+    c.selectedSubcategory = null;
+    c.selectedItem        = null;
+    c.step                = 1; // 1=category, 2=subcategory, 3=item, 4=form
+
+    // Step 1: Select Category
+    c.selectCategory = function(cat) {
+        c.selectedCategory    = cat;
+        c.selectedSubcategory = null;
+        c.selectedItem        = null;
+        c.step = 2;
+        c.server.get({ action: 'getSubcategories', category_id: cat.sys_id })
+            .then(function(r) {
+                c.data.subcategories = r.data.subcategories;
+            });
+    };
+
+    // Step 2: Select Subcategory
+    c.selectSubcategory = function(sub) {
+        c.selectedSubcategory = sub;
+        c.selectedItem        = null;
+        c.step = 3;
+        c.server.get({ action: 'getItems', subcategory_id: sub.sys_id })
+            .then(function(r) {
+                c.data.items = r.data.items;
+            });
+    };
+
+    // Step 3: Select Item
+    c.selectItem = function(item) {
+        c.selectedItem = item;
+        c.formData = {
+            item_description : item.name,
+            vendor_name      : item.u_default_vendor || '',
+            unit_price       : item.u_standard_price || '',
+            category         : c.selectedCategory.name,
+            subcategory      : c.selectedSubcategory.name,
+            category_id      : c.selectedCategory.sys_id,
+            subcategory_id   : c.selectedSubcategory.sys_id,
+            item_id          : item.sys_id
+        };
+        c.step = 4;
+    };
+
+    // Step 4: Submit procurement request
+    c.calcTotal = function() {
+        var qty   = parseFloat(c.formData.quantity)   || 0;
+        var price = parseFloat(c.formData.unit_price) || 0;
+        c.formData.total_cost = qty * price;
+    };
+
+    c.submitRequest = function() {
+        c.loading = true;
+        c.server.get({ action: 'submit', data: JSON.stringify(c.formData) })
+            .then(function(r) {
+                c.loading = false;
+                if (r.data.result && r.data.result.success) {
+                    c.submitted     = true;
+                    c.requestNumber = r.data.result.number;
+                    spUtil.addTrivialMessage('Request ' + r.data.result.number + ' submitted!');
+                } else {
+                    spUtil.addErrorMessage('Submission failed. Please try again.');
+                }
+            });
+    };
+
+    c.goBack = function() {
+        if (c.step > 1) c.step--;
+    };
+
+    c.reset = function() {
+        c.selectedCategory    = null;
+        c.selectedSubcategory = null;
+        c.selectedItem        = null;
+        c.formData            = {};
+        c.submitted           = false;
+        c.step                = 1;
+    };
+}
+]]></client_script>
+        <css><![CDATA[.taxonomy-picker .panel-heading {
+    background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.taxonomy-picker .panel-title { font-size: 16px; font-weight: 600; }
+.taxonomy-picker .breadcrumb {
+    background: #f0f4f8;
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin-bottom: 20px;
+    font-size: 13px;
+}
+.taxonomy-picker .breadcrumb span { color: #1a6496; font-weight: 600; }
+.taxonomy-card {
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    padding: 18px 15px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+}
+.taxonomy-card:hover {
+    border-color: #1a6496;
+    background: #f0f7ff;
+    box-shadow: 0 2px 8px rgba(26,100,150,0.12);
+    transform: translateY(-1px);
+}
+.taxonomy-card .card-icon {
+    font-size: 24px;
+    color: #1a6496;
+    margin-bottom: 6px;
+}
+.taxonomy-card h4 { margin: 0 0 4px 0; font-size: 15px; color: #333; }
+.taxonomy-card p  { margin: 0; font-size: 12px; color: #777; }
+.item-card {
+    border: 1px solid #dde3ea;
+    border-radius: 6px;
+    padding: 15px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fff;
+}
+.item-card:hover {
+    border-color: #27ae60;
+    background: #f0fff4;
+    box-shadow: 0 2px 8px rgba(39,174,96,0.12);
+}
+.item-card .price-tag {
+    font-size: 18px;
+    font-weight: 700;
+    color: #27ae60;
+}
+.step-indicator {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 25px;
+}
+.step-indicator .step {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    background: #dde3ea;
+    color: #999;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 13px;
+    margin: 0 5px;
+    position: relative;
+}
+.step-indicator .step.active  { background: #1a6496; color: #fff; }
+.step-indicator .step.done    { background: #27ae60; color: #fff; }
+.step-indicator .step-label {
+    font-size: 11px; color: #999;
+    position: absolute; bottom: -18px;
+    white-space: nowrap;
+}
+.step-indicator .step.active .step-label,
+.step-indicator .step.done .step-label { color: #1a6496; font-weight: 600; }
+]]></css>
+        <description>Taxonomy-driven category picker widget for procurement requests</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_category_picker</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement Category Picker</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+
+    // Load top-level categories on init
+    if (!input || !input.action) {
+        var cats = [];
+        var catGr = new GlideRecord('sc_category');
+        catGr.addQuery('active', true);
+        catGr.addNullQuery('parent_id');
+        catGr.orderBy('order');
+        catGr.query();
+        while (catGr.next()) {
+            cats.push({
+                sys_id     : catGr.getUniqueValue(),
+                name       : catGr.getValue('title'),
+                description: catGr.getValue('description'),
+                icon       : catGr.getValue('icon') || 'fa-folder'
+            });
+        }
+        data.categories = cats;
+        return;
+    }
+
+    // Get subcategories
+    if (input.action === 'getSubcategories') {
+        var subs = [];
+        var subGr = new GlideRecord('sc_category');
+        subGr.addQuery('active', true);
+        subGr.addQuery('parent_id', input.category_id);
+        subGr.orderBy('order');
+        subGr.query();
+        while (subGr.next()) {
+            subs.push({
+                sys_id     : subGr.getUniqueValue(),
+                name       : subGr.getValue('title'),
+                description: subGr.getValue('description'),
+                icon       : subGr.getValue('icon') || 'fa-folder-open'
+            });
+        }
+        data.subcategories = subs;
+        return;
+    }
+
+    // Get catalog items under subcategory
+    if (input.action === 'getItems') {
+        var items = [];
+        var itemGr = new GlideRecord('sc_cat_item');
+        itemGr.addQuery('active', true);
+        itemGr.addQuery('category', input.subcategory_id);
+        itemGr.orderBy('order');
+        itemGr.query();
+        while (itemGr.next()) {
+            items.push({
+                sys_id          : itemGr.getUniqueValue(),
+                name            : itemGr.getValue('name'),
+                description     : itemGr.getValue('short_description'),
+                u_default_vendor: itemGr.getValue('u_default_vendor') || '',
+                u_standard_price: itemGr.getValue('price') || '0'
+            });
+        }
+        data.items = items;
+        return;
+    }
+
+    // Submit procurement request
+    if (input.action === 'submit') {
+        var reqData = JSON.parse(input.data);
+        var gr = new GlideRecord('u_procurement_request');
+        gr.initialize();
+        gr.u_requested_by     = gs.getUserID();
+        gr.u_item_description = reqData.item_description;
+        gr.u_vendor_name      = reqData.vendor_name;
+        gr.u_quantity         = reqData.quantity;
+        gr.u_unit_price       = reqData.unit_price;
+        gr.u_total_cost       = parseFloat(reqData.quantity) * parseFloat(reqData.unit_price);
+        gr.u_justification    = reqData.justification;
+        gr.u_required_date    = reqData.required_date;
+        gr.u_category         = reqData.category;
+        gr.u_subcategory      = reqData.subcategory;
+        gr.u_state            = 'submitted';
+
+        var userGr = new GlideRecord('sys_user');
+        if (userGr.get(gs.getUserID())) {
+            gr.u_approver = userGr.manager;
+        }
+
+        var sysId = gr.insert();
+        data.result = { success: true, sys_id: sysId, number: gr.getValue('number') };
+        return;
+    }
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_004_category_picker</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Category Picker</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_category_picker</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="taxonomy-picker panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-sitemap"></i> Procurement Request
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <!-- Step Indicator -->
+    <div class="step-indicator" style="margin-bottom: 40px;">
+      <div class="step" ng-class="{active: c.step==1, done: c.step>1}">
+        1 <span class="step-label">Category</span>
+      </div>
+      <div style="flex:1; height:2px; background:#dde3ea; margin-top:16px;"></div>
+      <div class="step" ng-class="{active: c.step==2, done: c.step>2}">
+        2 <span class="step-label">Subcategory</span>
+      </div>
+      <div style="flex:1; height:2px; background:#dde3ea; margin-top:16px;"></div>
+      <div class="step" ng-class="{active: c.step==3, done: c.step>3}">
+        3 <span class="step-label">Item</span>
+      </div>
+      <div style="flex:1; height:2px; background:#dde3ea; margin-top:16px;"></div>
+      <div class="step" ng-class="{active: c.step==4, done: c.submitted}">
+        4 <span class="step-label">Details</span>
+      </div>
+    </div>
+
+    <!-- Breadcrumb -->
+    <div class="breadcrumb" ng-if="c.step > 1">
+      <i class="fa fa-home"></i>
+      <span ng-if="c.selectedCategory"> &rsaquo; <span>{{c.selectedCategory.name}}</span></span>
+      <span ng-if="c.selectedSubcategory"> &rsaquo; <span>{{c.selectedSubcategory.name}}</span></span>
+      <span ng-if="c.selectedItem"> &rsaquo; <span>{{c.selectedItem.name}}</span></span>
+    </div>
+
+    <!-- STEP 1: Categories -->
+    <div ng-if="c.step === 1">
+      <h4 style="margin-bottom:15px;">Select a Category</h4>
+      <div class="row">
+        <div class="col-md-4" ng-repeat="cat in c.data.categories">
+          <div class="taxonomy-card" ng-click="c.selectCategory(cat)">
+            <div class="card-icon"><i class="fa {{cat.icon}}"></i></div>
+            <h4>{{cat.name}}</h4>
+            <p>{{cat.description}}</p>
+          </div>
+        </div>
+      </div>
+      <div ng-if="c.data.categories.length === 0" class="text-center text-muted" style="padding:30px 0;">
+        <i class="fa fa-exclamation-circle fa-2x"></i>
+        <p>No categories found. Please contact your administrator.</p>
+      </div>
+    </div>
+
+    <!-- STEP 2: Subcategories -->
+    <div ng-if="c.step === 2">
+      <h4 style="margin-bottom:15px;">Select a Subcategory</h4>
+      <div class="row">
+        <div class="col-md-4" ng-repeat="sub in c.data.subcategories">
+          <div class="taxonomy-card" ng-click="c.selectSubcategory(sub)">
+            <div class="card-icon"><i class="fa {{sub.icon}}"></i></div>
+            <h4>{{sub.name}}</h4>
+            <p>{{sub.description}}</p>
+          </div>
+        </div>
+      </div>
+      <div ng-if="c.data.subcategories.length === 0" class="text-center text-muted" style="padding:30px 0;">
+        <i class="fa fa-exclamation-circle fa-2x"></i>
+        <p>No subcategories found under this category.</p>
+      </div>
+      <button class="btn btn-default btn-sm" ng-click="c.goBack()">
+        <i class="fa fa-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <!-- STEP 3: Items -->
+    <div ng-if="c.step === 3">
+      <h4 style="margin-bottom:15px;">Select an Item</h4>
+      <div ng-repeat="item in c.data.items" class="item-card" ng-click="c.selectItem(item)">
+        <div class="row">
+          <div class="col-md-8">
+            <h4 style="margin:0 0 4px 0;">{{item.name}}</h4>
+            <p style="margin:0; color:#777; font-size:13px;">{{item.description}}</p>
+            <p style="margin:4px 0 0 0; font-size:12px; color:#999;">
+              <i class="fa fa-truck"></i> {{item.u_default_vendor || 'Vendor TBD'}}
+            </p>
+          </div>
+          <div class="col-md-4 text-right">
+            <div class="price-tag">${{item.u_standard_price | number:2}}</div>
+            <small class="text-muted">per unit</small>
+          </div>
+        </div>
+      </div>
+      <div ng-if="c.data.items.length === 0" class="text-center text-muted" style="padding:30px 0;">
+        <i class="fa fa-exclamation-circle fa-2x"></i>
+        <p>No items found under this subcategory.</p>
+      </div>
+      <button class="btn btn-default btn-sm" ng-click="c.goBack()">
+        <i class="fa fa-arrow-left"></i> Back
+      </button>
+    </div>
+
+    <!-- STEP 4: Request Form -->
+    <div ng-if="c.step === 4 && !c.submitted">
+      <h4 style="margin-bottom:15px;">Complete Your Request</h4>
+      <form name="taxForm" novalidate>
+        <div class="row">
+          <div class="col-md-6 form-group">
+            <label>Item</label>
+            <input type="text" class="form-control" ng-model="c.formData.item_description" readonly/>
+          </div>
+          <div class="col-md-6 form-group">
+            <label>Vendor</label>
+            <input type="text" class="form-control" ng-model="c.formData.vendor_name"
+                   placeholder="Confirm or enter vendor name"/>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-4 form-group">
+            <label>Quantity <span class="text-danger">*</span></label>
+            <input type="number" class="form-control" ng-model="c.formData.quantity"
+                   required min="1" ng-change="c.calcTotal()"/>
+          </div>
+          <div class="col-md-4 form-group">
+            <label>Unit Price ($)</label>
+            <input type="number" class="form-control" ng-model="c.formData.unit_price"
+                   ng-change="c.calcTotal()"/>
+          </div>
+          <div class="col-md-4 form-group">
+            <label>Total Cost ($)</label>
+            <input type="text" class="form-control" readonly
+                   ng-value="c.formData.total_cost | currency"/>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-6 form-group">
+            <label>Required Date <span class="text-danger">*</span></label>
+            <input type="date" class="form-control" ng-model="c.formData.required_date" required/>
+          </div>
+          <div class="col-md-6 form-group">
+            <label>Justification <span class="text-danger">*</span></label>
+            <textarea class="form-control" rows="3" ng-model="c.formData.justification"
+                      required placeholder="Business reason for this purchase..."></textarea>
+          </div>
+        </div>
+        <div class="text-right">
+          <button class="btn btn-default" ng-click="c.goBack()">
+            <i class="fa fa-arrow-left"></i> Back
+          </button>
+          <button class="btn btn-primary" ng-click="c.submitRequest()"
+                  ng-disabled="taxForm.$invalid || c.loading">
+            <i class="fa fa-paper-plane"></i>
+            {{c.loading ? 'Submitting...' : 'Submit Request'}}
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success State -->
+    <div ng-if="c.submitted" class="text-center" style="padding: 40px 0;">
+      <i class="fa fa-check-circle fa-4x text-success"></i>
+      <h3 style="color:#27ae60; margin-top:15px;">Request Submitted!</h3>
+      <p>Your procurement request <strong>{{c.requestNumber}}</strong> has been submitted for approval.</p>
+      <button class="btn btn-primary" ng-click="c.reset()">
+        <i class="fa fa-plus"></i> Submit Another Request
+      </button>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

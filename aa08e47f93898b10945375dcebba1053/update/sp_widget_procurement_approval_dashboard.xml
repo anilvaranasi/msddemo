@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+
+    c.processApproval = function(item, action) {
+        c.server.get({
+            action  : 'approve',
+            sys_id  : item.sys_id,
+            decision: action,
+            comments: item.comments || ''
+        }).then(function(response) {
+            if (response.data.result && response.data.result.success) {
+                spUtil.addTrivialMessage('Request ' + action + ' successfully!');
+                var idx = c.data.approvals.indexOf(item);
+                c.data.approvals.splice(idx, 1);
+            } else {
+                spUtil.addErrorMessage('Action failed. Please try again.');
+            }
+        });
+    };
+}
+]]></client_script>
+        <css><![CDATA[.approval-dashboard .panel-heading {
+    background: #1a6496;
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.approval-dashboard .panel-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+.approval-card {
+    margin-bottom: 15px;
+    border-left: 4px solid #f0ad4e;
+}
+.approval-card h4 {
+    color: #1a6496;
+    margin-top: 0;
+}
+]]></css>
+        <description>Dashboard for managers to approve or reject procurement requests</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_approval_dashboard</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement Approval Dashboard</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    if (input && input.action === 'approve') {
+        var gr = new GlideRecord('u_procurement_request');
+        if (gr.get(input.sys_id)) {
+            gr.u_state             = input.decision;
+            gr.u_approval_comments = input.comments;
+            gr.update();
+            data.result = { success: true };
+        } else {
+            data.result = { success: false };
+        }
+        return;
+    }
+
+    var approvals = [];
+    var gr = new GlideRecord('u_procurement_request');
+    gr.addQuery('u_approver', gs.getUserID());
+    gr.addQuery('u_state', 'submitted');
+    gr.orderByDesc('sys_created_on');
+    gr.query();
+
+    while (gr.next()) {
+        approvals.push({
+            sys_id       : gr.getUniqueValue(),
+            number       : gr.getValue('number'),
+            requested_by : gr.getDisplayValue('u_requested_by'),
+            item         : gr.getValue('u_item_description'),
+            vendor       : gr.getValue('u_vendor_name'),
+            total_cost   : gr.getValue('u_total_cost'),
+            justification: gr.getValue('u_justification'),
+            required_date: gr.getValue('u_required_date')
+        });
+    }
+    data.approvals = approvals;
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_003_approval_dashboard</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Approval Dashboard</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_approval_dashboard</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="approval-dashboard panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-thumbs-up"></i> Pending Approvals
+      <span class="badge">{{c.data.approvals.length}}</span>
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <div ng-if="c.data.approvals.length === 0" class="text-center text-muted" style="padding: 30px 0;">
+      <i class="fa fa-check-circle fa-3x text-success"></i>
+      <p style="margin-top:10px;">No pending approvals. You are all caught up!</p>
+    </div>
+
+    <div ng-repeat="item in c.data.approvals" class="approval-card panel panel-warning">
+      <div class="panel-body">
+        <div class="row">
+          <div class="col-md-8">
+            <h4>{{item.number}} - {{item.item}}</h4>
+            <p><strong>Requested By:</strong> {{item.requested_by}}</p>
+            <p>
+              <strong>Vendor:</strong> {{item.vendor}} &nbsp;|&nbsp;
+              <strong>Total:</strong> ${{item.total_cost | number:2}} &nbsp;|&nbsp;
+              <strong>Required:</strong> {{item.required_date}}
+            </p>
+            <p><strong>Justification:</strong> {{item.justification}}</p>
+          </div>
+          <div class="col-md-4">
+            <textarea class="form-control" rows="2"
+                      ng-model="item.comments"
+                      placeholder="Add comments (optional)..."></textarea>
+            <br/>
+            <button class="btn btn-success btn-sm"
+                    ng-click="c.processApproval(item, 'approved')">
+              <i class="fa fa-check"></i> Approve
+            </button>
+            &nbsp;
+            <button class="btn btn-danger btn-sm"
+                    ng-click="c.processApproval(item, 'rejected')">
+              <i class="fa fa-times"></i> Reject
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

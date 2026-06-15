@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>false</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>u_procurement_request</collection>
+        <condition/>
+        <description>Auto-generates PROC000001 style numbers for procurement requests</description>
+        <execute_function/>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Auto Number Procurement Request</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+    if (!current.number || current.number == '') {
+        var prefix = 'PROC';
+        var gr = new GlideRecord('u_procurement_request');
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(1);
+        gr.query();
+
+        var nextNum = 1;
+        if (gr.next()) {
+            var lastNum = gr.getValue('number');
+            if (lastNum && lastNum.indexOf(prefix) === 0) {
+                nextNum = parseInt(lastNum.replace(prefix, '')) + 1;
+            }
+        }
+        current.number = prefix + String(nextNum).padStart(6, '0');
+    }
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_br_001_auto_number</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Auto Number Procurement Request</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_script_procurement_auto_number</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <when>before</when>
+    </sys_script>
+</record_update>

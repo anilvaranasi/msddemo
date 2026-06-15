@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>true</change_fields>
+        <client_callable>false</client_callable>
+        <collection>u_procurement_po</collection>
+        <condition>current.u_state.changesTo('received')</condition>
+        <description>Auto-creates a payment record when a PO is marked as received</description>
+        <execute_function/>
+        <filter_condition>u_stateINreceived</filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Procurement - Auto Create Payment on PO Receipt</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+    if (!current.u_state.changesTo('received')) return;
+
+    // Generate Payment Number
+    var payPrefix = 'PAY';
+    var payGr = new GlideRecord('u_procurement_payment');
+    payGr.orderByDesc('sys_created_on');
+    payGr.setLimit(1);
+    payGr.query();
+
+    var nextPay = 1;
+    if (payGr.next()) {
+        var lastPay = payGr.getValue('u_payment_number');
+        if (lastPay && lastPay.indexOf(payPrefix) === 0) {
+            nextPay = parseInt(lastPay.replace(payPrefix, '')) + 1;
+        }
+    }
+    var payNumber = payPrefix + String(nextPay).padStart(6, '0');
+
+    // Set due date to 30 days from today
+    var dueDate = new GlideDateTime();
+    dueDate.addDaysUTC(30);
+
+    // Create Payment Record
+    var pay = new GlideRecord('u_procurement_payment');
+    pay.initialize();
+    pay.u_payment_number = payNumber;
+    pay.u_po             = current.getUniqueValue();
+    pay.u_vendor_name    = current.u_vendor_name;
+    pay.u_amount         = current.u_total_cost;
+    pay.u_requested_by   = current.u_requested_by;
+    pay.u_due_date       = dueDate.getDate().getValue();
+    pay.u_state          = 'pending';
+    pay.u_payment_method = 'Bank Transfer';
+    pay.insert();
+
+    gs.log('Payment Created: ' + payNumber + ' for PO: ' + current.getValue('u_po_number'), 'ProcurementWorkflow');
+
+})(current, previous);
+]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_br_003_payment_workflow</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement - Auto Create Payment on PO Receipt</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_script_procurement_payment_workflow</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <when>after</when>
+    </sys_script>
+</record_update>
