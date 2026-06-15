@@ -1,0 +1,567 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+    c.selectedPO  = null;
+    c.filterState = 'all';
+    c.searchText  = '';
+
+    // Filter POs by state
+    c.filterByState = function(state) {
+        c.filterState = state;
+    };
+
+    // Filtered list
+    c.filteredPOs = function() {
+        return c.data.pos.filter(function(po) {
+            var stateMatch = c.filterState === 'all' || po.state === c.filterState;
+            var searchMatch = !c.searchText ||
+                po.po_number.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                po.item.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                po.vendor.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1;
+            return stateMatch && searchMatch;
+        });
+    };
+
+    // Open PO detail modal
+    c.viewPO = function(po) {
+        c.selectedPO = po;
+        c.server.get({ action: 'getPODetail', sys_id: po.sys_id })
+            .then(function(r) {
+                c.selectedPO = r.data.po;
+                c.showModal  = true;
+            });
+    };
+
+    c.closeModal = function() {
+        c.showModal  = false;
+        c.selectedPO = null;
+    };
+
+    // Mark PO as received
+    c.markReceived = function(po) {
+        c.server.get({ action: 'markReceived', sys_id: po.sys_id })
+            .then(function(r) {
+                if (r.data.result && r.data.result.success) {
+                    po.state = 'received';
+                    spUtil.addTrivialMessage('PO ' + po.po_number + ' marked as received!');
+                    c.closeModal();
+                } else {
+                    spUtil.addErrorMessage('Failed to update PO status.');
+                }
+            });
+    };
+
+    // State label class
+    c.getStateClass = function(state) {
+        var map = {
+            'open'    : 'label-info',
+            'received': 'label-success',
+            'closed'  : 'label-default',
+            'cancelled': 'label-danger'
+        };
+        return map[state] || 'label-default';
+    };
+
+    // Progress bar width per state
+    c.getProgress = function(state) {
+        var map = {
+            'open'    : 40,
+            'received': 80,
+            'closed'  : 100,
+            'cancelled': 0
+        };
+        return map[state] || 0;
+    };
+
+    c.getProgressClass = function(state) {
+        var map = {
+            'open'    : 'progress-bar-info',
+            'received': 'progress-bar-success',
+            'closed'  : 'progress-bar-primary',
+            'cancelled': 'progress-bar-danger'
+        };
+        return map[state] || 'progress-bar-default';
+    };
+}
+]]></client_script>
+        <css><![CDATA[.po-tracker .panel-heading {
+    background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.po-tracker .panel-title { font-size: 16px; font-weight: 600; }
+
+/* Filter Tabs */
+.po-tracker .filter-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+.po-tracker .filter-tabs .btn { border-radius: 20px; font-size: 12px; }
+
+/* Search */
+.po-tracker .search-bar {
+    margin-bottom: 18px;
+    position: relative;
+}
+.po-tracker .search-bar .fa {
+    position: absolute;
+    left: 12px; top: 11px;
+    color: #999;
+}
+.po-tracker .search-bar input {
+    padding-left: 32px;
+    border-radius: 20px;
+}
+
+/* PO Card */
+.po-card {
+    border: 1px solid #dde3ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    transition: box-shadow 0.2s;
+}
+.po-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+.po-card .po-number { font-size: 16px; font-weight: 700; color: #1a6496; }
+.po-card .po-meta   { font-size: 12px; color: #888; margin-top: 3px; }
+.po-card .po-amount { font-size: 20px; font-weight: 700; color: #27ae60; }
+.po-card .progress  { height: 6px; border-radius: 3px; margin: 10px 0 4px 0; }
+.po-card .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #999;
+}
+
+/* Timeline */
+.po-timeline { list-style: none; padding: 0; margin: 15px 0 0 0; }
+.po-timeline li {
+    display: flex;
+    align-items: flex-start;
+    margin-bottom: 14px;
+    position: relative;
+}
+.po-timeline li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 14px; top: 28px;
+    width: 2px; height: calc(100% + 2px);
+    background: #dde3ea;
+}
+.po-timeline .tl-icon {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff;
+    flex-shrink: 0; margin-right: 12px;
+    z-index: 1;
+}
+.po-timeline .tl-icon.done    { background: #27ae60; }
+.po-timeline .tl-icon.active  { background: #1a6496; }
+.po-timeline .tl-icon.pending { background: #dde3ea; color: #999; }
+.po-timeline .tl-content h5   { margin: 0 0 2px 0; font-size: 13px; font-weight: 600; }
+.po-timeline .tl-content p    { margin: 0; font-size: 12px; color: #888; }
+
+/* Modal */
+.po-modal-overlay {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+}
+.po-modal {
+    background: #fff;
+    border-radius: 8px;
+    width: 90%; max-width: 620px;
+    max-height: 85vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.po-modal .modal-header {
+    background: linear-gradient(135deg, #1a6496 0%, #2980b9 100%);
+    color: #fff;
+    padding: 16px 20px;
+    border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.po-modal .modal-header h4 { margin: 0; font-size: 16px; }
+.po-modal .modal-header .close-btn {
+    background: none; border: none; color: #fff;
+    font-size: 20px; cursor: pointer; line-height: 1;
+}
+.po-modal .modal-body { padding: 20px; }
+.po-modal .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid #f0f0f0;
+    font-size: 13px;
+}
+.po-modal .detail-row:last-child { border-bottom: none; }
+.po-modal .detail-label { color: #888; font-weight: 500; }
+.po-modal .detail-value { font-weight: 600; color: #333; }
+
+/* Stats bar */
+.po-stats {
+    display: flex; gap: 10px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+}
+.po-stat-card {
+    flex: 1; min-width: 100px;
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center;
+    color: #fff;
+}
+.po-stat-card .stat-num  { font-size: 24px; font-weight: 700; }
+.po-stat-card .stat-label{ font-size: 11px; opacity: 0.9; margin-top: 2px; }
+.po-stat-card.total    { background: #1a6496; }
+.po-stat-card.open     { background: #2980b9; }
+.po-stat-card.received { background: #27ae60; }
+.po-stat-card.closed   { background: #7f8c8d; }
+]]></css>
+        <description>PO Tracking widget showing purchase order status and timeline for requesters</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_po_tracker</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement PO Tracker</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+
+    // Load POs for current user
+    if (!input || !input.action) {
+        var pos = [];
+        var gr = new GlideRecord('u_procurement_po');
+        gr.addQuery('u_requested_by', gs.getUserID());
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(50);
+        gr.query();
+
+        var stats = { total: 0, open: 0, received: 0, closed: 0 };
+
+        while (gr.next()) {
+            var state = gr.getValue('u_state');
+            stats.total++;
+            if (stats[state] !== undefined) stats[state]++;
+
+            pos.push({
+                sys_id      : gr.getUniqueValue(),
+                po_number   : gr.getValue('u_po_number'),
+                item        : gr.getValue('u_item_description'),
+                vendor      : gr.getValue('u_vendor_name'),
+                quantity    : gr.getValue('u_quantity'),
+                total_cost  : gr.getValue('u_total_cost'),
+                state       : state,
+                required_date: gr.getValue('u_required_date'),
+                created_on  : gr.getValue('sys_created_on'),
+                proc_request: gr.getDisplayValue('u_procurement_request')
+            });
+        }
+        data.pos   = pos;
+        data.stats = stats;
+        return;
+    }
+
+    // Get PO detail
+    if (input.action === 'getPODetail') {
+        var gr = new GlideRecord('u_procurement_po');
+        if (gr.get(input.sys_id)) {
+            data.po = {
+                sys_id          : gr.getUniqueValue(),
+                po_number       : gr.getValue('u_po_number'),
+                item            : gr.getValue('u_item_description'),
+                vendor          : gr.getValue('u_vendor_name'),
+                quantity        : gr.getValue('u_quantity'),
+                unit_price      : gr.getValue('u_unit_price'),
+                total_cost      : gr.getValue('u_total_cost'),
+                state           : gr.getValue('u_state'),
+                required_date   : gr.getValue('u_required_date'),
+                created_on      : gr.getValue('sys_created_on'),
+                received_on     : gr.getValue('u_received_on'),
+                proc_request    : gr.getDisplayValue('u_procurement_request'),
+                proc_request_id : gr.getValue('u_procurement_request'),
+                notes           : gr.getValue('u_notes')
+            };
+        }
+        return;
+    }
+
+    // Mark PO as received
+    if (input.action === 'markReceived') {
+        var gr = new GlideRecord('u_procurement_po');
+        if (gr.get(input.sys_id) && gr.getValue('u_requested_by') == gs.getUserID()) {
+            gr.u_state       = 'received';
+            gr.u_received_on = new GlideDateTime().getDisplayValue();
+            gr.update();
+
+            // Also update the linked procurement request
+            var reqGr = new GlideRecord('u_procurement_request');
+            if (reqGr.get(gr.getValue('u_procurement_request'))) {
+                reqGr.u_state = 'received';
+                reqGr.update();
+            }
+
+            data.result = { success: true };
+        } else {
+            data.result = { success: false };
+        }
+        return;
+    }
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_005_po_tracker</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement PO Tracker</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_po_tracker</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="po-tracker panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-truck"></i> My Purchase Orders
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <!-- Stats Bar -->
+    <div class="po-stats">
+      <div class="po-stat-card total">
+        <div class="stat-num">{{c.data.stats.total}}</div>
+        <div class="stat-label">Total POs</div>
+      </div>
+      <div class="po-stat-card open">
+        <div class="stat-num">{{c.data.stats.open}}</div>
+        <div class="stat-label">Open</div>
+      </div>
+      <div class="po-stat-card received">
+        <div class="stat-num">{{c.data.stats.received}}</div>
+        <div class="stat-label">Received</div>
+      </div>
+      <div class="po-stat-card closed">
+        <div class="stat-num">{{c.data.stats.closed}}</div>
+        <div class="stat-label">Closed</div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <i class="fa fa-search"></i>
+      <input type="text" class="form-control"
+             ng-model="c.searchText"
+             placeholder="Search by PO number, item or vendor..."/>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button class="btn btn-sm"
+              ng-class="c.filterState === 'all' ? 'btn-primary' : 'btn-default'"
+              ng-click="c.filterByState('all')">
+        All
+      </button>
+      <button class="btn btn-sm"
+              ng-class="c.filterState === 'open' ? 'btn-info' : 'btn-default'"
+              ng-click="c.filterByState('open')">
+        <i class="fa fa-clock-o"></i> Open
+      </button>
+      <button class="btn btn-sm"
+              ng-class="c.filterState === 'received' ? 'btn-success' : 'btn-default'"
+              ng-click="c.filterByState('received')">
+        <i class="fa fa-check"></i> Received
+      </button>
+      <button class="btn btn-sm"
+              ng-class="c.filterState === 'closed' ? 'btn-default active' : 'btn-default'"
+              ng-click="c.filterByState('closed')">
+        <i class="fa fa-lock"></i> Closed
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div ng-if="c.filteredPOs().length === 0" class="text-center text-muted" style="padding: 40px 0;">
+      <i class="fa fa-inbox fa-3x"></i>
+      <p style="margin-top: 12px;">No purchase orders found.</p>
+    </div>
+
+    <!-- PO Cards -->
+    <div ng-repeat="po in c.filteredPOs()" class="po-card">
+      <div class="row">
+        <div class="col-md-7">
+          <div class="po-number"><i class="fa fa-file-text-o"></i> {{po.po_number}}</div>
+          <div class="po-meta">
+            <i class="fa fa-cube"></i> {{po.item}} &nbsp;|&nbsp;
+            <i class="fa fa-building"></i> {{po.vendor}} &nbsp;|&nbsp;
+            <i class="fa fa-calendar"></i> Due: {{po.required_date}}
+          </div>
+          <div class="po-meta" style="margin-top: 3px;">
+            <i class="fa fa-link"></i> Ref: {{po.proc_request}}
+          </div>
+        </div>
+        <div class="col-md-3 text-right">
+          <div class="po-amount">${{po.total_cost | number:2}}</div>
+          <span class="label" ng-class="c.getStateClass(po.state)">
+            {{po.state | uppercase}}
+          </span>
+        </div>
+        <div class="col-md-2 text-right" style="padding-top: 8px;">
+          <button class="btn btn-default btn-sm" ng-click="c.viewPO(po)">
+            <i class="fa fa-eye"></i> View
+          </button>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress" ng-if="po.state !== 'cancelled'">
+        <div class="progress-bar" ng-class="c.getProgressClass(po.state)"
+             role="progressbar"
+             ng-style="{width: c.getProgress(po.state) + '%'}">
+        </div>
+      </div>
+      <div class="progress-label" ng-if="po.state !== 'cancelled'">
+        <span>PO Created</span>
+        <span>Received</span>
+        <span>Closed</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- PO Detail Modal -->
+<div class="po-modal-overlay" ng-if="c.showModal" ng-click="c.closeModal()">
+  <div class="po-modal" ng-click="$event.stopPropagation()">
+    <div class="modal-header">
+      <h4><i class="fa fa-file-text-o"></i> {{c.selectedPO.po_number}}</h4>
+      <button class="close-btn" ng-click="c.closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" ng-if="c.selectedPO">
+
+      <!-- PO Details -->
+      <h5 style="color:#1a6496; margin-bottom:12px;"><i class="fa fa-info-circle"></i> PO Details</h5>
+      <div class="detail-row">
+        <span class="detail-label">PO Number</span>
+        <span class="detail-value">{{c.selectedPO.po_number}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Item Description</span>
+        <span class="detail-value">{{c.selectedPO.item}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Vendor</span>
+        <span class="detail-value">{{c.selectedPO.vendor}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Quantity</span>
+        <span class="detail-value">{{c.selectedPO.quantity}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Unit Price</span>
+        <span class="detail-value">${{c.selectedPO.unit_price | number:2}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Total Cost</span>
+        <span class="detail-value" style="color:#27ae60; font-size:16px;">
+          ${{c.selectedPO.total_cost | number:2}}
+        </span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Required Date</span>
+        <span class="detail-value">{{c.selectedPO.required_date}}</span>
+      </div>
+      <div class="detail-row">
+        <span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span class="label" ng-class="c.getStateClass(c.selectedPO.state)">
+            {{c.selectedPO.state | uppercase}}
+          </span>
+        </span>
+      </div>
+      <div class="detail-row" ng-if="c.selectedPO.received_on">
+        <span class="detail-label">Received On</span>
+        <span class="detail-value">{{c.selectedPO.received_on}}</span>
+      </div>
+      <div class="detail-row" ng-if="c.selectedPO.notes">
+        <span class="detail-label">Notes</span>
+        <span class="detail-value">{{c.selectedPO.notes}}</span>
+      </div>
+
+      <!-- Timeline -->
+      <h5 style="color:#1a6496; margin: 20px 0 12px 0;"><i class="fa fa-history"></i> PO Timeline</h5>
+      <ul class="po-timeline">
+        <li>
+          <div class="tl-icon done"><i class="fa fa-check"></i></div>
+          <div class="tl-content">
+            <h5>Request Approved</h5>
+            <p>Procurement request {{c.selectedPO.proc_request}} was approved</p>
+          </div>
+        </li>
+        <li>
+          <div class="tl-icon done"><i class="fa fa-check"></i></div>
+          <div class="tl-content">
+            <h5>PO Created</h5>
+            <p>Purchase Order raised on {{c.selectedPO.created_on}}</p>
+          </div>
+        </li>
+        <li>
+          <div class="tl-icon" ng-class="c.selectedPO.state === 'open' ? 'active' : 'done'">
+            <i class="fa" ng-class="c.selectedPO.state === 'open' ? 'fa-clock-o' : 'fa-check'"></i>
+          </div>
+          <div class="tl-content">
+            <h5>Awaiting Delivery</h5>
+            <p>Expected by {{c.selectedPO.required_date}}</p>
+          </div>
+        </li>
+        <li>
+          <div class="tl-icon"
+               ng-class="c.selectedPO.state === 'received' || c.selectedPO.state === 'closed' ? 'done' : 'pending'">
+            <i class="fa"
+               ng-class="c.selectedPO.state === 'received' || c.selectedPO.state === 'closed' ? 'fa-check' : 'fa-circle-o'"></i>
+          </div>
+          <div class="tl-content">
+            <h5>Items Received</h5>
+            <p ng-if="c.selectedPO.received_on">Received on {{c.selectedPO.received_on}}</p>
+            <p ng-if="!c.selectedPO.received_on">Pending confirmation</p>
+          </div>
+        </li>
+        <li>
+          <div class="tl-icon" ng-class="c.selectedPO.state === 'closed' ? 'done' : 'pending'">
+            <i class="fa" ng-class="c.selectedPO.state === 'closed' ? 'fa-check' : 'fa-circle-o'"></i>
+          </div>
+          <div class="tl-content">
+            <h5>PO Closed</h5>
+            <p>Final closure and payment processing</p>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Action Buttons -->
+      <div class="text-right" style="margin-top: 20px; padding-top: 15px; border-top: 1px solid #eee;">
+        <button class="btn btn-default" ng-click="c.closeModal()">
+          <i class="fa fa-times"></i> Close
+        </button>
+        <button class="btn btn-success" ng-if="c.selectedPO.state === 'open'"
+                ng-click="c.markReceived(c.selectedPO)">
+          <i class="fa fa-check-circle"></i> Confirm Receipt
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
