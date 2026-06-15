@@ -1,0 +1,185 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+    c.data = {};
+    c.submitted = false;
+    c.loading = false;
+
+    c.calcTotal = function() {
+        var qty   = parseFloat(c.data.quantity)   || 0;
+        var price = parseFloat(c.data.unit_price) || 0;
+        c.data.total_cost = qty * price;
+    };
+
+    c.submitRequest = function() {
+        c.loading = true;
+        c.server.get({ action: 'submit', data: JSON.stringify(c.data) })
+            .then(function(response) {
+                c.loading = false;
+                if (response.data.result && response.data.result.success) {
+                    c.submitted     = true;
+                    c.requestNumber = response.data.result.number;
+                    spUtil.addTrivialMessage('Request submitted successfully!');
+                } else {
+                    spUtil.addErrorMessage('Submission failed. Please try again.');
+                }
+            });
+    };
+
+    c.resetForm = function() {
+        c.data      = {};
+        c.submitted = false;
+    };
+}
+]]></client_script>
+        <css><![CDATA[.procurement-form .panel-heading {
+    background: #1a6496;
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.procurement-form .panel-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+.procurement-form .btn-primary {
+    background-color: #1a6496;
+    border-color: #1a6496;
+}
+]]></css>
+        <description>Widget for submitting new procurement requests</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_request_form</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement Request Form</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    if (input && input.action === 'submit') {
+        var reqData = JSON.parse(input.data);
+        var gr = new GlideRecord('u_procurement_request');
+        gr.initialize();
+        gr.u_requested_by     = gs.getUserID();
+        gr.u_item_description = reqData.item_description;
+        gr.u_vendor_name      = reqData.vendor_name;
+        gr.u_quantity         = reqData.quantity;
+        gr.u_unit_price       = reqData.unit_price;
+        gr.u_total_cost       = parseFloat(reqData.quantity) * parseFloat(reqData.unit_price);
+        gr.u_justification    = reqData.justification;
+        gr.u_required_date    = reqData.required_date;
+        gr.u_state            = 'submitted';
+
+        var userGr = new GlideRecord('sys_user');
+        if (userGr.get(gs.getUserID())) {
+            gr.u_approver = userGr.manager;
+        }
+
+        var sysId = gr.insert();
+        data.result = { success: true, sys_id: sysId, number: gr.getValue('number') };
+        return;
+    }
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_001_request_form</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Request Form</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_request_form</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="procurement-form panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-shopping-cart"></i> New Procurement Request
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <div ng-if="c.submitted" class="alert alert-success">
+      <i class="fa fa-check-circle"></i>
+      Request <strong>{{c.requestNumber}}</strong> submitted successfully!
+    </div>
+
+    <form name="procForm" ng-if="!c.submitted" novalidate>
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Item Description <span class="text-danger">*</span></label>
+          <input type="text" class="form-control"
+                 ng-model="c.data.item_description" required
+                 placeholder="e.g. Laptop, Office Chair"/>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Vendor Name <span class="text-danger">*</span></label>
+          <input type="text" class="form-control"
+                 ng-model="c.data.vendor_name" required
+                 placeholder="e.g. Dell, Amazon"/>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-4 form-group">
+          <label>Quantity <span class="text-danger">*</span></label>
+          <input type="number" class="form-control"
+                 ng-model="c.data.quantity" required min="1"
+                 ng-change="c.calcTotal()"/>
+        </div>
+        <div class="col-md-4 form-group">
+          <label>Unit Price ($) <span class="text-danger">*</span></label>
+          <input type="number" class="form-control"
+                 ng-model="c.data.unit_price" required min="0"
+                 ng-change="c.calcTotal()"/>
+        </div>
+        <div class="col-md-4 form-group">
+          <label>Total Cost ($)</label>
+          <input type="text" class="form-control" readonly
+                 ng-value="c.data.total_cost | currency"/>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col-md-6 form-group">
+          <label>Required Date <span class="text-danger">*</span></label>
+          <input type="date" class="form-control"
+                 ng-model="c.data.required_date" required/>
+        </div>
+        <div class="col-md-6 form-group">
+          <label>Justification <span class="text-danger">*</span></label>
+          <textarea class="form-control" rows="3"
+                    ng-model="c.data.justification" required
+                    placeholder="Business reason for this purchase..."></textarea>
+        </div>
+      </div>
+
+      <div class="text-right">
+        <button class="btn btn-default" ng-click="c.resetForm()">
+          <i class="fa fa-times"></i> Clear
+        </button>
+        <button class="btn btn-primary" ng-click="c.submitRequest()"
+                ng-disabled="procForm.$invalid || c.loading">
+          <i class="fa fa-paper-plane"></i>
+          {{c.loading ? 'Submitting...' : 'Submit Request'}}
+        </button>
+      </div>
+    </form>
+
+    <div ng-if="c.submitted" class="text-center">
+      <button class="btn btn-primary" ng-click="c.resetForm()">
+        <i class="fa fa-plus"></i> Submit Another Request
+      </button>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

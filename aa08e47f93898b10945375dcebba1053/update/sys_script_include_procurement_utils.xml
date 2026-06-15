@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <caller_access>1</caller_access>
+        <client_callable>true</client_callable>
+        <description>Utility Script Include for Procurement Management Portal</description>
+        <name>ProcurementUtils</name>
+        <script><![CDATA[var ProcurementUtils = Class.create();
+ProcurementUtils.prototype = Object.extendsObject(AbstractAjaxProcessor, {
+
+    submitRequest: function() {
+        var reqData = JSON.parse(this.getParameter('data'));
+        var gr = new GlideRecord('u_procurement_request');
+        gr.initialize();
+        gr.u_requested_by    = gs.getUserID();
+        gr.u_item_description = reqData.item_description;
+        gr.u_vendor_name     = reqData.vendor_name;
+        gr.u_quantity        = reqData.quantity;
+        gr.u_unit_price      = reqData.unit_price;
+        gr.u_total_cost      = parseFloat(reqData.quantity) * parseFloat(reqData.unit_price);
+        gr.u_justification   = reqData.justification;
+        gr.u_required_date   = reqData.required_date;
+        gr.u_state           = 'submitted';
+
+        var userGr = new GlideRecord('sys_user');
+        if (userGr.get(gs.getUserID())) {
+            gr.u_approver = userGr.manager;
+        }
+
+        var sysId = gr.insert();
+        return JSON.stringify({ success: true, sys_id: sysId, number: gr.getValue('number') });
+    },
+
+    getMyRequests: function() {
+        var requests = [];
+        var gr = new GlideRecord('u_procurement_request');
+        gr.addQuery('u_requested_by', gs.getUserID());
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(20);
+        gr.query();
+        while (gr.next()) {
+            requests.push({
+                sys_id       : gr.getUniqueValue(),
+                number       : gr.getValue('number'),
+                item         : gr.getValue('u_item_description'),
+                vendor       : gr.getValue('u_vendor_name'),
+                total_cost   : gr.getValue('u_total_cost'),
+                state        : gr.getValue('u_state'),
+                required_date: gr.getValue('u_required_date'),
+                created_on   : gr.getValue('sys_created_on')
+            });
+        }
+        return JSON.stringify(requests);
+    },
+
+    getPendingApprovals: function() {
+        var approvals = [];
+        var gr = new GlideRecord('u_procurement_request');
+        gr.addQuery('u_approver', gs.getUserID());
+        gr.addQuery('u_state', 'submitted');
+        gr.orderByDesc('sys_created_on');
+        gr.query();
+        while (gr.next()) {
+            approvals.push({
+                sys_id       : gr.getUniqueValue(),
+                number       : gr.getValue('number'),
+                requested_by : gr.getDisplayValue('u_requested_by'),
+                item         : gr.getValue('u_item_description'),
+                vendor       : gr.getValue('u_vendor_name'),
+                total_cost   : gr.getValue('u_total_cost'),
+                justification: gr.getValue('u_justification'),
+                required_date: gr.getValue('u_required_date')
+            });
+        }
+        return JSON.stringify(approvals);
+    },
+
+    processApproval: function() {
+        var sysId    = this.getParameter('sys_id');
+        var action   = this.getParameter('action');
+        var comments = this.getParameter('comments');
+        var gr = new GlideRecord('u_procurement_request');
+        if (gr.get(sysId)) {
+            gr.u_state             = action;
+            gr.u_approval_comments = comments;
+            gr.update();
+            gs.eventQueue('procurement.state.change', gr, gr.u_requested_by, action);
+            return JSON.stringify({ success: true });
+        }
+        return JSON.stringify({ success: false, message: 'Record not found' });
+    },
+
+    type: 'ProcurementUtils'
+});
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_utils_001_procurement_mgmt_si</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ProcurementUtils</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sys_script_include_procurement_utils</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function() {
+    var c = this;
+
+    c.getStatusClass = function(state) {
+        var map = {
+            'draft'      : 'label-default',
+            'submitted'  : 'label-info',
+            'approved'   : 'label-success',
+            'rejected'   : 'label-danger',
+            'po created' : 'label-warning',
+            'received'   : 'label-primary'
+        };
+        return map[state] || 'label-default';
+    };
+}
+]]></client_script>
+        <css><![CDATA[.my-requests .panel-heading {
+    background: #1a6496;
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.my-requests .panel-title {
+    font-size: 16px;
+    font-weight: 600;
+}
+.my-requests .table th {
+    background: #f5f5f5;
+    font-weight: 600;
+}
+.my-requests .label {
+    font-size: 12px;
+    padding: 4px 8px;
+    border-radius: 4px;
+}
+]]></css>
+        <description>Widget showing current user procurement requests and their statuses</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>my_procurement_requests</id>
+        <internal>false</internal>
+        <link/>
+        <name>My Procurement Requests</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+    var requests = [];
+    var gr = new GlideRecord('u_procurement_request');
+    gr.addQuery('u_requested_by', gs.getUserID());
+    gr.orderByDesc('sys_created_on');
+    gr.setLimit(20);
+    gr.query();
+
+    while (gr.next()) {
+        requests.push({
+            sys_id       : gr.getUniqueValue(),
+            number       : gr.getValue('number'),
+            item         : gr.getValue('u_item_description'),
+            vendor       : gr.getValue('u_vendor_name'),
+            total_cost   : gr.getValue('u_total_cost'),
+            state        : gr.getValue('u_state'),
+            required_date: gr.getValue('u_required_date')
+        });
+    }
+    data.requests = requests;
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_002_my_requests</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>My Procurement Requests</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_my_procurement_requests</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="my-requests panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-list"></i> My Procurement Requests
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <div ng-if="c.data.requests.length === 0" class="text-center text-muted" style="padding: 30px 0;">
+      <i class="fa fa-inbox fa-3x"></i>
+      <p style="margin-top:10px;">No procurement requests found.</p>
+    </div>
+
+    <div class="table-responsive" ng-if="c.data.requests.length > 0">
+      <table class="table table-striped table-hover">
+        <thead>
+          <tr>
+            <th>Number</th>
+            <th>Item</th>
+            <th>Vendor</th>
+            <th>Total Cost</th>
+            <th>Required Date</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr ng-repeat="req in c.data.requests">
+            <td><strong>{{req.number}}</strong></td>
+            <td>{{req.item}}</td>
+            <td>{{req.vendor}}</td>
+            <td>${{req.total_cost | number:2}}</td>
+            <td>{{req.required_date}}</td>
+            <td>
+              <span class="label" ng-class="c.getStatusClass(req.state)">
+                {{req.state | uppercase}}
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>
