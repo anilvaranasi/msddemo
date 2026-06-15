@@ -1,0 +1,507 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+    c.filterState = 'all';
+    c.searchText  = '';
+    c.selectedPayment = null;
+    c.showModal   = false;
+
+    c.filteredPayments = function() {
+        return c.data.payments.filter(function(p) {
+            var stateMatch  = c.filterState === 'all' || p.state === c.filterState;
+            var searchMatch = !c.searchText ||
+                p.payment_number.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                p.vendor.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                p.po_number.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1;
+            return stateMatch && searchMatch;
+        });
+    };
+
+    c.filterByState = function(state) { c.filterState = state; };
+
+    c.viewPayment = function(payment) {
+        c.server.get({ action: 'getPaymentDetail', sys_id: payment.sys_id })
+            .then(function(r) {
+                c.selectedPayment = r.data.payment;
+                c.showModal = true;
+            });
+    };
+
+    c.closeModal = function() {
+        c.showModal       = false;
+        c.selectedPayment = null;
+    };
+
+    c.processPayment = function(payment) {
+        c.server.get({ action: 'processPayment', sys_id: payment.sys_id })
+            .then(function(r) {
+                if (r.data.result && r.data.result.success) {
+                    payment.state = 'paid';
+                    spUtil.addTrivialMessage('Payment processed for ' + payment.payment_number);
+                    c.closeModal();
+                } else {
+                    spUtil.addErrorMessage('Payment processing failed.');
+                }
+            });
+    };
+
+    c.getStateClass = function(state) {
+        var map = {
+            'pending'   : 'label-warning',
+            'approved'  : 'label-info',
+            'paid'      : 'label-success',
+            'overdue'   : 'label-danger',
+            'cancelled' : 'label-default'
+        };
+        return map[state] || 'label-default';
+    };
+
+    c.getProgressWidth = function(state) {
+        var map = { 'pending': 25, 'approved': 60, 'paid': 100, 'overdue': 25, 'cancelled': 0 };
+        return map[state] || 0;
+    };
+
+    c.getProgressClass = function(state) {
+        var map = {
+            'pending' : 'progress-bar-warning',
+            'approved': 'progress-bar-info',
+            'paid'    : 'progress-bar-success',
+            'overdue' : 'progress-bar-danger'
+        };
+        return map[state] || 'progress-bar-default';
+    };
+
+    c.totalSpend = function() {
+        return c.data.payments
+            .filter(function(p) { return p.state === 'paid'; })
+            .reduce(function(sum, p) { return sum + parseFloat(p.amount || 0); }, 0);
+    };
+
+    c.pendingSpend = function() {
+        return c.data.payments
+            .filter(function(p) { return p.state === 'pending' || p.state === 'approved'; })
+            .reduce(function(sum, p) { return sum + parseFloat(p.amount || 0); }, 0);
+    };
+}
+]]></client_script>
+        <css><![CDATA[.finance-tracker .panel-heading {
+    background: linear-gradient(135deg, #6c3483 0%, #9b59b6 100%);
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.finance-tracker .panel-title { font-size: 16px; font-weight: 600; }
+
+.finance-stats {
+    display: flex; gap: 10px;
+    margin-bottom: 20px; flex-wrap: wrap;
+}
+.finance-stat-card {
+    flex: 1; min-width: 110px;
+    border-radius: 8px;
+    padding: 14px 12px;
+    text-align: center; color: #fff;
+}
+.finance-stat-card .stat-num   { font-size: 22px; font-weight: 700; }
+.finance-stat-card .stat-label { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+.finance-stat-card.total    { background: #6c3483; }
+.finance-stat-card.pending  { background: #e67e22; }
+.finance-stat-card.paid     { background: #27ae60; }
+.finance-stat-card.overdue  { background: #c0392b; }
+
+.finance-tracker .filter-tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 15px; flex-wrap: wrap;
+}
+.finance-tracker .filter-tabs .btn { border-radius: 20px; font-size: 12px; }
+
+.finance-tracker .search-bar { margin-bottom: 15px; position: relative; }
+.finance-tracker .search-bar .fa { position: absolute; left: 12px; top: 11px; color: #999; }
+.finance-tracker .search-bar input { padding-left: 32px; border-radius: 20px; }
+
+.payment-card {
+    border: 1px solid #dde3ea;
+    border-radius: 8px;
+    padding: 16px;
+    margin-bottom: 12px;
+    background: #fff;
+    transition: box-shadow 0.2s;
+}
+.payment-card:hover { box-shadow: 0 3px 12px rgba(0,0,0,0.1); }
+.payment-card .pay-number { font-size: 15px; font-weight: 700; color: #6c3483; }
+.payment-card .pay-meta   { font-size: 12px; color: #888; margin-top: 3px; }
+.payment-card .pay-amount { font-size: 20px; font-weight: 700; color: #27ae60; }
+.payment-card .progress   { height: 6px; border-radius: 3px; margin: 10px 0 4px 0; }
+.payment-card .progress-label {
+    display: flex; justify-content: space-between;
+    font-size: 11px; color: #999;
+}
+
+/* Modal */
+.pay-modal-overlay {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+}
+.pay-modal {
+    background: #fff; border-radius: 8px;
+    width: 90%; max-width: 620px;
+    max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.pay-modal .modal-header {
+    background: linear-gradient(135deg, #6c3483 0%, #9b59b6 100%);
+    color: #fff; padding: 16px 20px;
+    border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.pay-modal .modal-header h4 { margin: 0; font-size: 16px; }
+.pay-modal .modal-header .close-btn {
+    background: none; border: none; color: #fff;
+    font-size: 20px; cursor: pointer; line-height: 1;
+}
+.pay-modal .modal-body { padding: 20px; }
+.pay-modal .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px;
+}
+.pay-modal .detail-row:last-child { border-bottom: none; }
+.pay-modal .detail-label { color: #888; font-weight: 500; }
+.pay-modal .detail-value { font-weight: 600; color: #333; }
+
+/* Timeline */
+.pay-timeline { list-style: none; padding: 0; margin: 15px 0 0 0; }
+.pay-timeline li {
+    display: flex; align-items: flex-start;
+    margin-bottom: 14px; position: relative;
+}
+.pay-timeline li:not(:last-child)::before {
+    content: ''; position: absolute;
+    left: 14px; top: 28px;
+    width: 2px; height: calc(100% + 2px);
+    background: #dde3ea;
+}
+.pay-timeline .tl-icon {
+    width: 30px; height: 30px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px; color: #fff;
+    flex-shrink: 0; margin-right: 12px; z-index: 1;
+}
+.pay-timeline .tl-icon.done    { background: #27ae60; }
+.pay-timeline .tl-icon.active  { background: #6c3483; }
+.pay-timeline .tl-icon.pending { background: #dde3ea; color: #999; }
+.pay-timeline .tl-content h5   { margin: 0 0 2px 0; font-size: 13px; font-weight: 600; }
+.pay-timeline .tl-content p    { margin: 0; font-size: 12px; color: #888; }
+]]></css>
+        <description>Finance payment tracking widget showing payment status and spend analytics</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_finance_tracker</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement Finance Tracker</name>
+        <option_schema/>
+        <public>false</public>
+        <roles/>
+        <script><![CDATA[(function() {
+
+    if (!input || !input.action) {
+        var payments = [];
+        var stats = { total: 0, pending: 0, paid: 0, overdue: 0 };
+        var today = new GlideDate();
+
+        var gr = new GlideRecord('u_procurement_payment');
+        gr.addQuery('u_requested_by', gs.getUserID());
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(50);
+        gr.query();
+
+        while (gr.next()) {
+            var state = gr.getValue('u_state');
+            // Auto-flag overdue
+            if (state === 'pending') {
+                var dueDate = gr.getValue('u_due_date');
+                if (dueDate && dueDate < today.getValue()) {
+                    state = 'overdue';
+                    gr.u_state = 'overdue';
+                    gr.update();
+                }
+            }
+            stats.total++;
+            if (stats[state] !== undefined) stats[state]++;
+
+            payments.push({
+                sys_id        : gr.getUniqueValue(),
+                payment_number: gr.getValue('u_payment_number'),
+                po_number     : gr.getDisplayValue('u_po'),
+                vendor        : gr.getValue('u_vendor_name'),
+                amount        : gr.getValue('u_amount'),
+                state         : state,
+                due_date      : gr.getValue('u_due_date'),
+                paid_date     : gr.getValue('u_paid_date'),
+                invoice_number: gr.getValue('u_invoice_number'),
+                created_on    : gr.getValue('sys_created_on')
+            });
+        }
+        data.payments = payments;
+        data.stats    = stats;
+        return;
+    }
+
+    // Get payment detail
+    if (input.action === 'getPaymentDetail') {
+        var gr = new GlideRecord('u_procurement_payment');
+        if (gr.get(input.sys_id)) {
+            data.payment = {
+                sys_id         : gr.getUniqueValue(),
+                payment_number : gr.getValue('u_payment_number'),
+                po_number      : gr.getDisplayValue('u_po'),
+                po_sys_id      : gr.getValue('u_po'),
+                vendor         : gr.getValue('u_vendor_name'),
+                amount         : gr.getValue('u_amount'),
+                state          : gr.getValue('u_state'),
+                due_date       : gr.getValue('u_due_date'),
+                paid_date      : gr.getValue('u_paid_date'),
+                invoice_number : gr.getValue('u_invoice_number'),
+                payment_method : gr.getValue('u_payment_method'),
+                bank_reference : gr.getValue('u_bank_reference'),
+                notes          : gr.getValue('u_notes'),
+                created_on     : gr.getValue('sys_created_on'),
+                requested_by   : gr.getDisplayValue('u_requested_by')
+            };
+        }
+        return;
+    }
+
+    // Process payment (Finance team action)
+    if (input.action === 'processPayment') {
+        var gr = new GlideRecord('u_procurement_payment');
+        if (gr.get(input.sys_id)) {
+            gr.u_state     = 'paid';
+            gr.u_paid_date = new GlideDateTime().getDisplayValue();
+            gr.update();
+
+            // Update linked PO to closed
+            var poGr = new GlideRecord('u_procurement_po');
+            if (poGr.get(gr.getValue('u_po'))) {
+                poGr.u_state = 'closed';
+                poGr.update();
+            }
+
+            data.result = { success: true };
+        } else {
+            data.result = { success: false };
+        }
+        return;
+    }
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_006_finance_tracker</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Finance Tracker</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_finance_tracker</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="finance-tracker panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-money"></i> Finance &amp; Payment Tracking
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <!-- Stats Bar -->
+    <div class="finance-stats">
+      <div class="finance-stat-card total">
+        <div class="stat-num">{{c.data.stats.total}}</div>
+        <div class="stat-label">Total</div>
+      </div>
+      <div class="finance-stat-card pending">
+        <div class="stat-num">{{c.data.stats.pending}}</div>
+        <div class="stat-label">Pending</div>
+      </div>
+      <div class="finance-stat-card paid">
+        <div class="stat-num">{{c.data.stats.paid}}</div>
+        <div class="stat-label">Paid</div>
+      </div>
+      <div class="finance-stat-card overdue">
+        <div class="stat-num">{{c.data.stats.overdue}}</div>
+        <div class="stat-label">Overdue</div>
+      </div>
+    </div>
+
+    <!-- Spend Summary -->
+    <div class="row" style="margin-bottom: 18px;">
+      <div class="col-md-6">
+        <div style="background:#f0fff4; border:1px solid #b2dfdb; border-radius:8px; padding:12px 16px;">
+          <div style="font-size:12px; color:#555;"><i class="fa fa-check-circle text-success"></i> Total Paid</div>
+          <div style="font-size:22px; font-weight:700; color:#27ae60;">${{c.totalSpend() | number:2}}</div>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div style="background:#fff8f0; border:1px solid #ffe0b2; border-radius:8px; padding:12px 16px;">
+          <div style="font-size:12px; color:#555;"><i class="fa fa-clock-o text-warning"></i> Pending Spend</div>
+          <div style="font-size:22px; font-weight:700; color:#e67e22;">${{c.pendingSpend() | number:2}}</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search -->
+    <div class="search-bar">
+      <i class="fa fa-search"></i>
+      <input type="text" class="form-control"
+             ng-model="c.searchText"
+             placeholder="Search by payment number, PO or vendor..."/>
+    </div>
+
+    <!-- Filter Tabs -->
+    <div class="filter-tabs">
+      <button class="btn btn-sm" ng-class="c.filterState==='all'?'btn-primary':'btn-default'" ng-click="c.filterByState('all')">All</button>
+      <button class="btn btn-sm" ng-class="c.filterState==='pending'?'btn-warning':'btn-default'" ng-click="c.filterByState('pending')">
+        <i class="fa fa-clock-o"></i> Pending
+      </button>
+      <button class="btn btn-sm" ng-class="c.filterState==='approved'?'btn-info':'btn-default'" ng-click="c.filterByState('approved')">
+        <i class="fa fa-thumbs-up"></i> Approved
+      </button>
+      <button class="btn btn-sm" ng-class="c.filterState==='paid'?'btn-success':'btn-default'" ng-click="c.filterByState('paid')">
+        <i class="fa fa-check"></i> Paid
+      </button>
+      <button class="btn btn-sm" ng-class="c.filterState==='overdue'?'btn-danger':'btn-default'" ng-click="c.filterByState('overdue')">
+        <i class="fa fa-exclamation-triangle"></i> Overdue
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div ng-if="c.filteredPayments().length === 0" class="text-center text-muted" style="padding: 40px 0;">
+      <i class="fa fa-inbox fa-3x"></i>
+      <p style="margin-top: 12px;">No payment records found.</p>
+    </div>
+
+    <!-- Payment Cards -->
+    <div ng-repeat="pay in c.filteredPayments()" class="payment-card">
+      <div class="row">
+        <div class="col-md-7">
+          <div class="pay-number"><i class="fa fa-credit-card"></i> {{pay.payment_number}}</div>
+          <div class="pay-meta">
+            <i class="fa fa-file-text-o"></i> PO: {{pay.po_number}} &nbsp;|&nbsp;
+            <i class="fa fa-building"></i> {{pay.vendor}}
+          </div>
+          <div class="pay-meta" style="margin-top:3px;">
+            <i class="fa fa-calendar"></i> Due: {{pay.due_date}}
+            <span ng-if="pay.paid_date"> &nbsp;|&nbsp; <i class="fa fa-check-circle text-success"></i> Paid: {{pay.paid_date}}</span>
+          </div>
+        </div>
+        <div class="col-md-3 text-right">
+          <div class="pay-amount">${{pay.amount | number:2}}</div>
+          <span class="label" ng-class="c.getStateClass(pay.state)">{{pay.state | uppercase}}</span>
+        </div>
+        <div class="col-md-2 text-right" style="padding-top:8px;">
+          <button class="btn btn-default btn-sm" ng-click="c.viewPayment(pay)">
+            <i class="fa fa-eye"></i> View
+          </button>
+        </div>
+      </div>
+      <!-- Progress Bar -->
+      <div class="progress" ng-if="pay.state !== 'cancelled'">
+        <div class="progress-bar" ng-class="c.getProgressClass(pay.state)"
+             ng-style="{width: c.getProgressWidth(pay.state) + '%'}"></div>
+      </div>
+      <div class="progress-label" ng-if="pay.state !== 'cancelled'">
+        <span>Pending</span><span>Approved</span><span>Paid</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Payment Detail Modal -->
+<div class="pay-modal-overlay" ng-if="c.showModal" ng-click="c.closeModal()">
+  <div class="pay-modal" ng-click="$event.stopPropagation()">
+    <div class="modal-header">
+      <h4><i class="fa fa-credit-card"></i> {{c.selectedPayment.payment_number}}</h4>
+      <button class="close-btn" ng-click="c.closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" ng-if="c.selectedPayment">
+
+      <!-- Details -->
+      <h5 style="color:#6c3483; margin-bottom:12px;"><i class="fa fa-info-circle"></i> Payment Details</h5>
+      <div class="detail-row"><span class="detail-label">Payment Number</span><span class="detail-value">{{c.selectedPayment.payment_number}}</span></div>
+      <div class="detail-row"><span class="detail-label">PO Reference</span><span class="detail-value">{{c.selectedPayment.po_number}}</span></div>
+      <div class="detail-row"><span class="detail-label">Vendor</span><span class="detail-value">{{c.selectedPayment.vendor}}</span></div>
+      <div class="detail-row"><span class="detail-label">Invoice Number</span><span class="detail-value">{{c.selectedPayment.invoice_number || 'N/A'}}</span></div>
+      <div class="detail-row"><span class="detail-label">Amount</span><span class="detail-value" style="color:#27ae60; font-size:16px;">${{c.selectedPayment.amount | number:2}}</span></div>
+      <div class="detail-row"><span class="detail-label">Payment Method</span><span class="detail-value">{{c.selectedPayment.payment_method || 'Bank Transfer'}}</span></div>
+      <div class="detail-row"><span class="detail-label">Bank Reference</span><span class="detail-value">{{c.selectedPayment.bank_reference || 'Pending'}}</span></div>
+      <div class="detail-row"><span class="detail-label">Due Date</span><span class="detail-value">{{c.selectedPayment.due_date}}</span></div>
+      <div class="detail-row" ng-if="c.selectedPayment.paid_date"><span class="detail-label">Paid Date</span><span class="detail-value">{{c.selectedPayment.paid_date}}</span></div>
+      <div class="detail-row"><span class="detail-label">Status</span>
+        <span class="detail-value">
+          <span class="label" ng-class="c.getStateClass(c.selectedPayment.state)">{{c.selectedPayment.state | uppercase}}</span>
+        </span>
+      </div>
+      <div class="detail-row" ng-if="c.selectedPayment.notes"><span class="detail-label">Notes</span><span class="detail-value">{{c.selectedPayment.notes}}</span></div>
+
+      <!-- Payment Timeline -->
+      <h5 style="color:#6c3483; margin: 20px 0 12px 0;"><i class="fa fa-history"></i> Payment Timeline</h5>
+      <ul class="pay-timeline">
+        <li>
+          <div class="tl-icon done"><i class="fa fa-check"></i></div>
+          <div class="tl-content"><h5>PO Received</h5><p>Items confirmed received by requester</p></div>
+        </li>
+        <li>
+          <div class="tl-icon done"><i class="fa fa-check"></i></div>
+          <div class="tl-content"><h5>Invoice Received</h5><p>Invoice {{c.selectedPayment.invoice_number || 'pending'}} from {{c.selectedPayment.vendor}}</p></div>
+        </li>
+        <li>
+          <div class="tl-icon" ng-class="c.selectedPayment.state==='pending'||c.selectedPayment.state==='overdue' ? 'active' : 'done'">
+            <i class="fa" ng-class="c.selectedPayment.state==='pending'||c.selectedPayment.state==='overdue' ? 'fa-clock-o' : 'fa-check'"></i>
+          </div>
+          <div class="tl-content"><h5>Awaiting Finance Approval</h5><p>Due by {{c.selectedPayment.due_date}}</p></div>
+        </li>
+        <li>
+          <div class="tl-icon" ng-class="c.selectedPayment.state==='approved'||c.selectedPayment.state==='paid' ? (c.selectedPayment.state==='paid'?'done':'active') : 'pending'">
+            <i class="fa" ng-class="c.selectedPayment.state==='approved'||c.selectedPayment.state==='paid' ? 'fa-check' : 'fa-circle-o'"></i>
+          </div>
+          <div class="tl-content"><h5>Finance Approved</h5><p>Payment authorised for processing</p></div>
+        </li>
+        <li>
+          <div class="tl-icon" ng-class="c.selectedPayment.state==='paid' ? 'done' : 'pending'">
+            <i class="fa" ng-class="c.selectedPayment.state==='paid' ? 'fa-check' : 'fa-circle-o'"></i>
+          </div>
+          <div class="tl-content">
+            <h5>Payment Processed</h5>
+            <p ng-if="c.selectedPayment.paid_date">Paid on {{c.selectedPayment.paid_date}} via {{c.selectedPayment.payment_method}}</p>
+            <p ng-if="!c.selectedPayment.paid_date">Awaiting payment</p>
+          </div>
+        </li>
+      </ul>
+
+      <!-- Actions -->
+      <div class="text-right" style="margin-top:20px; padding-top:15px; border-top:1px solid #eee;">
+        <button class="btn btn-default" ng-click="c.closeModal()">
+          <i class="fa fa-times"></i> Close
+        </button>
+        <button class="btn btn-success"
+                ng-if="c.selectedPayment.state==='approved'"
+                ng-click="c.processPayment(c.selectedPayment)">
+          <i class="fa fa-money"></i> Process Payment
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

@@ -1,0 +1,474 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sp_widget">
+    <sp_widget action="INSERT_OR_UPDATE">
+        <category>custom</category>
+        <client_script><![CDATA[function($scope, spUtil) {
+    var c = this;
+    c.activeTab    = 'overview';
+    c.filterState  = 'all';
+    c.searchText   = '';
+    c.selectedReq  = null;
+    c.showModal    = false;
+    c.sortField    = 'created_on';
+    c.sortReverse  = true;
+
+    c.setTab = function(tab) { c.activeTab = tab; };
+
+    c.filteredRequests = function() {
+        return c.data.all_requests.filter(function(r) {
+            var stateMatch  = c.filterState === 'all' || r.state === c.filterState;
+            var searchMatch = !c.searchText ||
+                r.number.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                r.item.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                r.requested_by.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1 ||
+                r.vendor.toLowerCase().indexOf(c.searchText.toLowerCase()) > -1;
+            return stateMatch && searchMatch;
+        });
+    };
+
+    c.filterByState = function(state) { c.filterState = state; };
+
+    c.sortBy = function(field) {
+        c.sortReverse = (c.sortField === field) ? !c.sortReverse : false;
+        c.sortField   = field;
+    };
+
+    c.viewRequest = function(req) {
+        c.server.get({ action: 'getRequestDetail', sys_id: req.sys_id })
+            .then(function(r) {
+                c.selectedReq = r.data.request;
+                c.showModal   = true;
+            });
+    };
+
+    c.closeModal = function() { c.showModal = false; c.selectedReq = null; };
+
+    c.getStateClass = function(state) {
+        var map = {
+            'draft'     : 'label-default',
+            'submitted' : 'label-info',
+            'approved'  : 'label-success',
+            'rejected'  : 'label-danger',
+            'po_created': 'label-warning',
+            'received'  : 'label-primary'
+        };
+        return map[state] || 'label-default';
+    };
+
+    c.totalValue = function() {
+        return c.data.all_requests.reduce(function(s, r) { return s + parseFloat(r.total_cost || 0); }, 0);
+    };
+
+    c.approvedValue = function() {
+        return c.data.all_requests
+            .filter(function(r) { return r.state === 'approved' || r.state === 'po_created' || r.state === 'received'; })
+            .reduce(function(s, r) { return s + parseFloat(r.total_cost || 0); }, 0);
+    };
+}
+]]></client_script>
+        <css><![CDATA[.admin-dashboard .panel-heading {
+    background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+    color: #fff;
+    border-radius: 4px 4px 0 0;
+}
+.admin-dashboard .panel-title { font-size: 16px; font-weight: 600; }
+
+.admin-tabs { display: flex; gap: 0; margin-bottom: 20px; border-bottom: 2px solid #dde3ea; }
+.admin-tabs .tab-btn {
+    padding: 10px 20px; background: none; border: none;
+    font-size: 13px; font-weight: 500; color: #888;
+    cursor: pointer; border-bottom: 3px solid transparent;
+    margin-bottom: -2px; transition: all 0.2s;
+}
+.admin-tabs .tab-btn.active { color: #1a6496; border-bottom-color: #1a6496; }
+.admin-tabs .tab-btn:hover  { color: #1a6496; }
+
+.admin-stats {
+    display: flex; gap: 10px;
+    margin-bottom: 20px; flex-wrap: wrap;
+}
+.admin-stat-card {
+    flex: 1; min-width: 110px;
+    border-radius: 8px; padding: 14px 12px;
+    text-align: center; color: #fff;
+}
+.admin-stat-card .stat-num   { font-size: 22px; font-weight: 700; }
+.admin-stat-card .stat-label { font-size: 11px; opacity: 0.9; margin-top: 2px; }
+.admin-stat-card.total      { background: #2c3e50; }
+.admin-stat-card.submitted  { background: #2980b9; }
+.admin-stat-card.approved   { background: #27ae60; }
+.admin-stat-card.rejected   { background: #c0392b; }
+.admin-stat-card.po_created { background: #e67e22; }
+
+.admin-dashboard .filter-tabs {
+    display: flex; gap: 8px;
+    margin-bottom: 15px; flex-wrap: wrap;
+}
+.admin-dashboard .filter-tabs .btn { border-radius: 20px; font-size: 12px; }
+.admin-dashboard .search-bar { margin-bottom: 15px; position: relative; }
+.admin-dashboard .search-bar .fa { position: absolute; left: 12px; top: 11px; color: #999; }
+.admin-dashboard .search-bar input { padding-left: 32px; border-radius: 20px; }
+
+.admin-dashboard .table th {
+    background: #f5f5f5; font-weight: 600;
+    cursor: pointer; user-select: none;
+}
+.admin-dashboard .table th:hover { background: #e8e8e8; }
+.admin-dashboard .table th .fa { margin-left: 4px; color: #999; }
+
+/* Chart bars */
+.chart-bar-wrap { margin-bottom: 10px; }
+.chart-bar-label { font-size: 12px; color: #555; margin-bottom: 3px; display: flex; justify-content: space-between; }
+.chart-bar { height: 18px; border-radius: 4px; background: #1a6496; transition: width 0.5s; }
+
+/* Modal */
+.admin-modal-overlay {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+}
+.admin-modal {
+    background: #fff; border-radius: 8px;
+    width: 90%; max-width: 640px;
+    max-height: 85vh; overflow-y: auto;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+}
+.admin-modal .modal-header {
+    background: linear-gradient(135deg, #1a252f 0%, #2c3e50 100%);
+    color: #fff; padding: 16px 20px;
+    border-radius: 8px 8px 0 0;
+    display: flex; justify-content: space-between; align-items: center;
+}
+.admin-modal .modal-header h4 { margin: 0; font-size: 16px; }
+.admin-modal .modal-header .close-btn {
+    background: none; border: none; color: #fff;
+    font-size: 20px; cursor: pointer; line-height: 1;
+}
+.admin-modal .modal-body { padding: 20px; }
+.admin-modal .detail-row {
+    display: flex; justify-content: space-between;
+    padding: 8px 0; border-bottom: 1px solid #f0f0f0; font-size: 13px;
+}
+.admin-modal .detail-row:last-child { border-bottom: none; }
+.admin-modal .detail-label { color: #888; font-weight: 500; }
+.admin-modal .detail-value { font-weight: 600; color: #333; }
+]]></css>
+        <description>Admin dashboard showing all procurement requests, analytics and spend overview across all users</description>
+        <field_list/>
+        <has_preview>false</has_preview>
+        <id>procurement_admin_dashboard</id>
+        <internal>false</internal>
+        <link/>
+        <name>Procurement Admin Dashboard</name>
+        <option_schema/>
+        <public>false</public>
+        <roles>admin,procurement_admin</roles>
+        <script><![CDATA[(function() {
+
+    // Security: only admins or procurement_admin role
+    if (!gs.hasRole('admin') && !gs.hasRole('procurement_admin')) {
+        data.access_denied = true;
+        return;
+    }
+
+    if (!input || !input.action) {
+        var requests = [];
+        var stats = { total: 0, submitted: 0, approved: 0, rejected: 0, po_created: 0, received: 0 };
+        var vendorSpend = {};
+        var categorySpend = {};
+        var monthlySpend = {};
+
+        var gr = new GlideRecord('u_procurement_request');
+        gr.orderByDesc('sys_created_on');
+        gr.setLimit(200);
+        gr.query();
+
+        while (gr.next()) {
+            var state = gr.getValue('u_state');
+            var cost  = parseFloat(gr.getValue('u_total_cost') || 0);
+            var vendor = gr.getValue('u_vendor_name') || 'Unknown';
+            var cat    = gr.getValue('u_category')    || 'Uncategorised';
+            var month  = gr.getValue('sys_created_on') ? gr.getValue('sys_created_on').substring(0, 7) : 'Unknown';
+
+            stats.total++;
+            if (stats[state] !== undefined) stats[state]++;
+
+            // Vendor spend
+            vendorSpend[vendor] = (vendorSpend[vendor] || 0) + cost;
+            // Category spend
+            categorySpend[cat] = (categorySpend[cat] || 0) + cost;
+            // Monthly spend
+            monthlySpend[month] = (monthlySpend[month] || 0) + cost;
+
+            requests.push({
+                sys_id      : gr.getUniqueValue(),
+                number      : gr.getValue('number'),
+                requested_by: gr.getDisplayValue('u_requested_by'),
+                item        : gr.getValue('u_item_description'),
+                vendor      : vendor,
+                category    : cat,
+                total_cost  : gr.getValue('u_total_cost'),
+                state       : state,
+                required_date: gr.getValue('u_required_date'),
+                created_on  : gr.getValue('sys_created_on')
+            });
+        }
+
+        // Top 5 vendors by spend
+        var topVendors = Object.keys(vendorSpend)
+            .map(function(v) { return { name: v, spend: vendorSpend[v] }; })
+            .sort(function(a, b) { return b.spend - a.spend; })
+            .slice(0, 5);
+
+        // Top 5 categories by spend
+        var topCategories = Object.keys(categorySpend)
+            .map(function(c) { return { name: c, spend: categorySpend[c] }; })
+            .sort(function(a, b) { return b.spend - a.spend; })
+            .slice(0, 5);
+
+        // Last 6 months spend
+        var months = Object.keys(monthlySpend).sort().slice(-6)
+            .map(function(m) { return { month: m, spend: monthlySpend[m] }; });
+
+        var maxVendorSpend   = topVendors.length   ? topVendors[0].spend   : 1;
+        var maxCategorySpend = topCategories.length ? topCategories[0].spend : 1;
+        var maxMonthSpend    = months.length        ? Math.max.apply(null, months.map(function(m){return m.spend;})) : 1;
+
+        data.all_requests   = requests;
+        data.stats          = stats;
+        data.top_vendors    = topVendors;
+        data.top_categories = topCategories;
+        data.monthly_spend  = months;
+        data.max_vendor     = maxVendorSpend;
+        data.max_category   = maxCategorySpend;
+        data.max_month      = maxMonthSpend;
+        return;
+    }
+
+    // Get full request detail
+    if (input.action === 'getRequestDetail') {
+        var gr = new GlideRecord('u_procurement_request');
+        if (gr.get(input.sys_id)) {
+            data.request = {
+                sys_id          : gr.getUniqueValue(),
+                number          : gr.getValue('number'),
+                requested_by    : gr.getDisplayValue('u_requested_by'),
+                approver        : gr.getDisplayValue('u_approver'),
+                item            : gr.getValue('u_item_description'),
+                vendor          : gr.getValue('u_vendor_name'),
+                category        : gr.getValue('u_category'),
+                subcategory     : gr.getValue('u_subcategory'),
+                quantity        : gr.getValue('u_quantity'),
+                unit_price      : gr.getValue('u_unit_price'),
+                total_cost      : gr.getValue('u_total_cost'),
+                justification   : gr.getValue('u_justification'),
+                state           : gr.getValue('u_state'),
+                required_date   : gr.getValue('u_required_date'),
+                approval_comments: gr.getValue('u_approval_comments'),
+                po_number       : gr.getValue('u_po_number'),
+                created_on      : gr.getValue('sys_created_on')
+            };
+        }
+        return;
+    }
+
+})();
+]]></script>
+        <servicenow>false</servicenow>
+        <sys_class_name>sp_widget</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_widget_007_admin_dashboard</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Admin Dashboard</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sp_widget_procurement_admin_dashboard</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <template><![CDATA[<div class="admin-dashboard panel panel-default">
+  <div class="panel-heading">
+    <h3 class="panel-title">
+      <i class="fa fa-tachometer"></i> Procurement Admin Dashboard
+    </h3>
+  </div>
+  <div class="panel-body">
+
+    <!-- Access Denied -->
+    <div ng-if="c.data.access_denied" class="text-center text-muted" style="padding:40px 0;">
+      <i class="fa fa-lock fa-3x text-danger"></i>
+      <p style="margin-top:12px;">Access restricted to Procurement Admins only.</p>
+    </div>
+
+    <div ng-if="!c.data.access_denied">
+
+      <!-- Stats Bar -->
+      <div class="admin-stats">
+        <div class="admin-stat-card total"><div class="stat-num">{{c.data.stats.total}}</div><div class="stat-label">Total</div></div>
+        <div class="admin-stat-card submitted"><div class="stat-num">{{c.data.stats.submitted}}</div><div class="stat-label">Submitted</div></div>
+        <div class="admin-stat-card approved"><div class="stat-num">{{c.data.stats.approved}}</div><div class="stat-label">Approved</div></div>
+        <div class="admin-stat-card rejected"><div class="stat-num">{{c.data.stats.rejected}}</div><div class="stat-label">Rejected</div></div>
+        <div class="admin-stat-card po_created"><div class="stat-num">{{c.data.stats.po_created}}</div><div class="stat-label">PO Created</div></div>
+      </div>
+
+      <!-- Spend Summary -->
+      <div class="row" style="margin-bottom:20px;">
+        <div class="col-md-6">
+          <div style="background:#f0fff4; border:1px solid #b2dfdb; border-radius:8px; padding:12px 16px;">
+            <div style="font-size:12px; color:#555;"><i class="fa fa-dollar text-success"></i> Total Request Value</div>
+            <div style="font-size:22px; font-weight:700; color:#27ae60;">${{c.totalValue() | number:2}}</div>
+          </div>
+        </div>
+        <div class="col-md-6">
+          <div style="background:#f0f7ff; border:1px solid #b3d4f5; border-radius:8px; padding:12px 16px;">
+            <div style="font-size:12px; color:#555;"><i class="fa fa-check-circle text-primary"></i> Approved Value</div>
+            <div style="font-size:22px; font-weight:700; color:#1a6496;">${{c.approvedValue() | number:2}}</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabs -->
+      <div class="admin-tabs">
+        <button class="tab-btn" ng-class="{active: c.activeTab==='overview'}" ng-click="c.setTab('overview')">
+          <i class="fa fa-bar-chart"></i> Overview
+        </button>
+        <button class="tab-btn" ng-class="{active: c.activeTab==='requests'}" ng-click="c.setTab('requests')">
+          <i class="fa fa-list"></i> All Requests
+        </button>
+        <button class="tab-btn" ng-class="{active: c.activeTab==='vendors'}" ng-click="c.setTab('vendors')">
+          <i class="fa fa-building"></i> Vendor Spend
+        </button>
+        <button class="tab-btn" ng-class="{active: c.activeTab==='categories'}" ng-click="c.setTab('categories')">
+          <i class="fa fa-sitemap"></i> Category Spend
+        </button>
+      </div>
+
+      <!-- TAB: Overview (Monthly Spend) -->
+      <div ng-if="c.activeTab === 'overview'">
+        <h5 style="color:#2c3e50; margin-bottom:15px;"><i class="fa fa-line-chart"></i> Monthly Spend (Last 6 Months)</h5>
+        <div ng-if="c.data.monthly_spend.length === 0" class="text-muted text-center" style="padding:20px 0;">
+          No spend data available yet.
+        </div>
+        <div ng-repeat="m in c.data.monthly_spend" class="chart-bar-wrap">
+          <div class="chart-bar-label">
+            <span>{{m.month}}</span>
+            <span>${{m.spend | number:2}}</span>
+          </div>
+          <div class="chart-bar" ng-style="{width: (m.spend / c.data.max_month * 100) + '%'}"></div>
+        </div>
+      </div>
+
+      <!-- TAB: All Requests -->
+      <div ng-if="c.activeTab === 'requests'">
+        <div class="search-bar">
+          <i class="fa fa-search"></i>
+          <input type="text" class="form-control" ng-model="c.searchText"
+                 placeholder="Search by number, item, requester or vendor..."/>
+        </div>
+        <div class="filter-tabs">
+          <button class="btn btn-sm" ng-class="c.filterState==='all'?'btn-primary':'btn-default'" ng-click="c.filterByState('all')">All</button>
+          <button class="btn btn-sm" ng-class="c.filterState==='submitted'?'btn-info':'btn-default'" ng-click="c.filterByState('submitted')">Submitted</button>
+          <button class="btn btn-sm" ng-class="c.filterState==='approved'?'btn-success':'btn-default'" ng-click="c.filterByState('approved')">Approved</button>
+          <button class="btn btn-sm" ng-class="c.filterState==='rejected'?'btn-danger':'btn-default'" ng-click="c.filterByState('rejected')">Rejected</button>
+          <button class="btn btn-sm" ng-class="c.filterState==='po_created'?'btn-warning':'btn-default'" ng-click="c.filterByState('po_created')">PO Created</button>
+          <button class="btn btn-sm" ng-class="c.filterState==='received'?'btn-primary':'btn-default'" ng-click="c.filterByState('received')">Received</button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-striped table-hover" style="font-size:13px;">
+            <thead>
+              <tr>
+                <th ng-click="c.sortBy('number')">Number <i class="fa fa-sort"></i></th>
+                <th ng-click="c.sortBy('requested_by')">Requester <i class="fa fa-sort"></i></th>
+                <th ng-click="c.sortBy('item')">Item <i class="fa fa-sort"></i></th>
+                <th ng-click="c.sortBy('vendor')">Vendor <i class="fa fa-sort"></i></th>
+                <th ng-click="c.sortBy('total_cost')">Amount <i class="fa fa-sort"></i></th>
+                <th ng-click="c.sortBy('state')">Status <i class="fa fa-sort"></i></th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr ng-repeat="req in c.filteredRequests() | orderBy:c.sortField:c.sortReverse">
+                <td><strong>{{req.number}}</strong></td>
+                <td>{{req.requested_by}}</td>
+                <td>{{req.item}}</td>
+                <td>{{req.vendor}}</td>
+                <td>${{req.total_cost | number:2}}</td>
+                <td><span class="label" ng-class="c.getStateClass(req.state)">{{req.state | uppercase}}</span></td>
+                <td>
+                  <button class="btn btn-default btn-xs" ng-click="c.viewRequest(req)">
+                    <i class="fa fa-eye"></i>
+                  </button>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div ng-if="c.filteredRequests().length === 0" class="text-center text-muted" style="padding:20px 0;">
+          No requests found.
+        </div>
+      </div>
+
+      <!-- TAB: Vendor Spend -->
+      <div ng-if="c.activeTab === 'vendors'">
+        <h5 style="color:#2c3e50; margin-bottom:15px;"><i class="fa fa-building"></i> Top Vendors by Spend</h5>
+        <div ng-if="c.data.top_vendors.length === 0" class="text-muted text-center" style="padding:20px 0;">No data yet.</div>
+        <div ng-repeat="v in c.data.top_vendors" class="chart-bar-wrap">
+          <div class="chart-bar-label">
+            <span>{{v.name}}</span>
+            <span>${{v.spend | number:2}}</span>
+          </div>
+          <div class="chart-bar" ng-style="{width: (v.spend / c.data.max_vendor * 100) + '%', background: '#8e44ad'}"></div>
+        </div>
+      </div>
+
+      <!-- TAB: Category Spend -->
+      <div ng-if="c.activeTab === 'categories'">
+        <h5 style="color:#2c3e50; margin-bottom:15px;"><i class="fa fa-sitemap"></i> Top Categories by Spend</h5>
+        <div ng-if="c.data.top_categories.length === 0" class="text-muted text-center" style="padding:20px 0;">No data yet.</div>
+        <div ng-repeat="cat in c.data.top_categories" class="chart-bar-wrap">
+          <div class="chart-bar-label">
+            <span>{{cat.name}}</span>
+            <span>${{cat.spend | number:2}}</span>
+          </div>
+          <div class="chart-bar" ng-style="{width: (cat.spend / c.data.max_category * 100) + '%', background: '#16a085'}"></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Request Detail Modal -->
+<div class="admin-modal-overlay" ng-if="c.showModal" ng-click="c.closeModal()">
+  <div class="admin-modal" ng-click="$event.stopPropagation()">
+    <div class="modal-header">
+      <h4><i class="fa fa-file-text-o"></i> {{c.selectedReq.number}}</h4>
+      <button class="close-btn" ng-click="c.closeModal()">&times;</button>
+    </div>
+    <div class="modal-body" ng-if="c.selectedReq">
+      <div class="detail-row"><span class="detail-label">Request Number</span><span class="detail-value">{{c.selectedReq.number}}</span></div>
+      <div class="detail-row"><span class="detail-label">Requested By</span><span class="detail-value">{{c.selectedReq.requested_by}}</span></div>
+      <div class="detail-row"><span class="detail-label">Approver</span><span class="detail-value">{{c.selectedReq.approver}}</span></div>
+      <div class="detail-row"><span class="detail-label">Category</span><span class="detail-value">{{c.selectedReq.category}} &rsaquo; {{c.selectedReq.subcategory}}</span></div>
+      <div class="detail-row"><span class="detail-label">Item</span><span class="detail-value">{{c.selectedReq.item}}</span></div>
+      <div class="detail-row"><span class="detail-label">Vendor</span><span class="detail-value">{{c.selectedReq.vendor}}</span></div>
+      <div class="detail-row"><span class="detail-label">Quantity</span><span class="detail-value">{{c.selectedReq.quantity}}</span></div>
+      <div class="detail-row"><span class="detail-label">Unit Price</span><span class="detail-value">${{c.selectedReq.unit_price | number:2}}</span></div>
+      <div class="detail-row"><span class="detail-label">Total Cost</span><span class="detail-value" style="color:#27ae60; font-size:16px;">${{c.selectedReq.total_cost | number:2}}</span></div>
+      <div class="detail-row"><span class="detail-label">Justification</span><span class="detail-value">{{c.selectedReq.justification}}</span></div>
+      <div class="detail-row"><span class="detail-label">Status</span><span class="detail-value"><span class="label" ng-class="c.getStateClass(c.selectedReq.state)">{{c.selectedReq.state | uppercase}}</span></span></div>
+      <div class="detail-row" ng-if="c.selectedReq.approval_comments"><span class="detail-label">Approval Comments</span><span class="detail-value">{{c.selectedReq.approval_comments}}</span></div>
+      <div class="detail-row" ng-if="c.selectedReq.po_number"><span class="detail-label">PO Number</span><span class="detail-value">{{c.selectedReq.po_number}}</span></div>
+      <div class="detail-row"><span class="detail-label">Required Date</span><span class="detail-value">{{c.selectedReq.required_date}}</span></div>
+      <div class="detail-row"><span class="detail-label">Created On</span><span class="detail-value">{{c.selectedReq.created_on}}</span></div>
+      <div class="text-right" style="margin-top:20px; padding-top:15px; border-top:1px solid #eee;">
+        <button class="btn btn-default" ng-click="c.closeModal()"><i class="fa fa-times"></i> Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+]]></template>
+    </sp_widget>
+</record_update>

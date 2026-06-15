@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_email_action">
+    <sysevent_email_action action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <advanced_condition/>
+        <body_html><![CDATA[<p>Dear ${u_requested_by.first_name},</p>
+<p>Your payment has been <strong style="color:green;">PROCESSED</strong> successfully.</p>
+<table border="1" cellpadding="8" cellspacing="0" style="border-collapse:collapse; width:100%;">
+  <tr style="background:#6c3483; color:#fff;"><th>Field</th><th>Details</th></tr>
+  <tr><td><strong>Payment Number</strong></td><td>${u_payment_number}</td></tr>
+  <tr><td><strong>PO Reference</strong></td><td>${u_po.u_po_number}</td></tr>
+  <tr><td><strong>Vendor</strong></td><td>${u_vendor_name}</td></tr>
+  <tr><td><strong>Amount Paid</strong></td><td>$${u_amount}</td></tr>
+  <tr><td><strong>Payment Method</strong></td><td>${u_payment_method}</td></tr>
+  <tr><td><strong>Bank Reference</strong></td><td>${u_bank_reference}</td></tr>
+  <tr><td><strong>Paid Date</strong></td><td>${u_paid_date}</td></tr>
+</table>
+<br/>
+<p>This procurement request is now fully closed. Thank you.</p>
+<p>Procurement Management System</p>
+]]></body_html>
+        <collection>u_procurement_payment</collection>
+        <condition>current.u_state == 'paid' &amp;&amp; previous.u_state != 'paid'</condition>
+        <description>Notify requester when payment is processed</description>
+        <event_name>procurement.payment.processed</event_name>
+        <from/>
+        <importance>0</importance>
+        <message_html/>
+        <name>Procurement Payment - Processed</name>
+        <omit_watermark>false</omit_watermark>
+        <recipient_fields>u_requested_by</recipient_fields>
+        <recipient_groups/>
+        <recipient_users/>
+        <send_self>true</send_self>
+        <subject>Payment Processed - ${u_payment_number} for $${u_amount}</subject>
+        <sys_class_name>sysevent_email_action</sys_class_name>
+        <sys_created_by>admin</sys_created_by>
+        <sys_created_on>2026-06-15 00:00:00</sys_created_on>
+        <sys_id>proc_notif_005_payment_processed</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Procurement Payment - Processed</sys_name>
+        <sys_package display_value="msddemo" source="x_146833_msddemo">aa08e47f93898b10945375dcebba1053</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="msddemo">aa08e47f93898b10945375dcebba1053</sys_scope>
+        <sys_update_name>sysevent_email_action_procurement_payment_processed</sys_update_name>
+        <sys_updated_by>admin</sys_updated_by>
+        <sys_updated_on>2026-06-15 00:00:00</sys_updated_on>
+        <type>field-based</type>
+    </sysevent_email_action>
+</record_update>
